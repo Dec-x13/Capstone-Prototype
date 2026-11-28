@@ -10,7 +10,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core.config import cfg
-from ui import page_about, page_baseline, page_check, page_load, page_simulate
+from ui import page_about, page_baseline, page_check, page_load, page_simulate, page_words
 from ui.components import CUTOFF_NOTE, PAGES, SYNTH_LABEL, badge, header, md, pipeline_strip
 from ui.state import any_synthetic, init, reset, ss
 from ui.theme import inject
@@ -58,6 +58,8 @@ elif page == "Check a window":
     page_check.render(presenter)
 elif page == "Simulate a takeover":
     page_simulate.render(presenter)
+elif page == "Word lists":
+    page_words.render()
 else:
     page_about.render()
 

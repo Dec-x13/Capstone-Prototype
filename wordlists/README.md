@@ -15,6 +15,13 @@ These lists drive the rule-based language tagger in `core/language_tagger.py`.
 - A word in **more than one** list is tagged `ambiguous`, for example `ako`, `iyo`, `man`, `na`, `ko`, `pa` and `sa`.
 - Laughter (haha, hehe, lol, ...), emoji, numbers and words in no list are tagged `other`.
 
+## Word-review page
+
+The app's **Word lists** page lists the words in user A's messages that are in no list, most frequent first
+(letters only, so no numbers). Tag each one as Bikol, Tagalog or English, or Skip it, and **Save tagged words**
+appends them here under `# --- added with the word-review page`. Skip names and anything private: these files
+are part of the project. Skipped words are not saved anywhere.
+
 ## Planned work
 
 1. The team (native Bikol Naga speakers) expands `bikol.txt` and `tagalog.txt`.

@@ -167,3 +167,19 @@ def test_reset_returns_to_start(app):
     click(app, label="Reset")
     assert "A_prep" not in app.session_state
     assert app.session_state["page"] == "Load data"
+
+
+def test_word_lists_page_empty_state():
+    at = new_app()
+    goto(at, "Word lists")
+    assert "Load user A's data first" in text(at)
+
+
+def test_word_lists_page_lists_unknown_words():
+    app = new_app()  # the shared fixture is cleared by the Reset test above
+    click(app, key="A_load")
+    goto(app, "Word lists")
+    t = text(app)
+    assert "Grow the word lists" in t and "Not in any list" in t
+    assert any("may be shared on GitHub" in w.value for w in app.warning)
+    assert len(app.get("arrow_data_frame")) + len(app.get("data_editor")) >= 1 or "No unknown words" in t

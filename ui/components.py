@@ -17,12 +17,13 @@ from ui.theme import RISK_COLORS, colors
 
 STAGES = ["Export reader", "Language tagger", "Feature extractor", "Baseline builder", "Deviation scorer",
           "Explanation generator", "Interface"]
-PAGES = ["Load data", "Your baseline", "Check a window", "Simulate a takeover", "About"]
+PAGES = ["Load data", "Your baseline", "Check a window", "Simulate a takeover", "Word lists", "About"]
 PAGE_STAGES = {
     "Load data": {"Export reader"},
     "Your baseline": {"Language tagger", "Feature extractor", "Baseline builder"},
     "Check a window": {"Deviation scorer", "Explanation generator", "Interface"},
     "Simulate a takeover": {"Deviation scorer", "Explanation generator", "Interface"},
+    "Word lists": {"Language tagger"},
     "About": set(STAGES),
 }
 SYNTH_LABEL = "Synthetic sample (for testing only)"

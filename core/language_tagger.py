@@ -145,3 +145,41 @@ def dominant_mix(shares: dict[str, float], second_share: float | None = None) ->
     if known[second] / total >= second_share:
         return MIX_NAMES[frozenset({top, second})]
     return SINGLE_NAMES[top]
+
+
+# ----------------------------------------------------------------------------- word-list review (researcher tool)
+def unknown_word_counts(texts, min_count: int = 3, wordlist_dir: str | None = None) -> list[tuple[str, int]]:
+    """Most frequent words that are in no word list, most frequent first.
+    Letters only (no digits, so no phone or account numbers), at least 2 letters, laughter excluded, stretched
+    letters shortened ("grabeee" -> "grabe"). Returns words and counts only; the messages are not kept."""
+    from collections import Counter
+    counts: Counter = Counter()
+    for text in texts:
+        for tok in tokenize(text):
+            w = re.sub(r"[\W_]", "", tok.lower())
+            if len(w) < 2 or not w.isalpha() or is_laughter(w) or is_emoji(tok):
+                continue
+            if tag_token(w, wordlist_dir) == "other":
+                counts[destretch(w)[0]] += 1
+    return [(w, c) for w, c in counts.most_common() if c >= min_count]
+
+
+def add_words(lang: str, words, wordlist_dir: str | None = None) -> int:
+    """Append reviewed words to wordlists/<lang>.txt (skipping ones already there) and reload the lexicon.
+    Returns how many were added. A word added to a second language becomes `ambiguous` automatically."""
+    if lang not in LANGS:
+        raise ValueError(f"unknown language: {lang}")
+    path = (Path(wordlist_dir) if wordlist_dir else WORDLIST_DIR) / f"{lang}.txt"
+    have = _read_list(path)
+    new = []
+    for w in words:
+        w = re.sub(r"[\W_]", "", str(w).lower())
+        if w and w.isalpha() and w not in have and w not in new:
+            new.append(w)
+    if new:
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        sep = "" if (not text or text.endswith("\n")) else "\n"
+        path.write_text(text + sep + "# --- added with the word-review page\n" * (
+            "# --- added with the word-review page" not in text) + "\n".join(new) + "\n", encoding="utf-8")
+        load_lexicon.cache_clear()
+    return len(new)
