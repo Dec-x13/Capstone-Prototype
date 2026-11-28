@@ -41,7 +41,7 @@ Dependencies: pandas, numpy, scikit-learn, streamlit, plotly, pytest (pinned in 
 | Rule | How the code follows it |
 |---|---|
 | Keep only the owner's sent messages | `export_reader.load_owner_messages` drops other senders' messages while each thread file is read, and then clears each thread's message list. |
-| No contact names | `anonymize.RecipientCoder` maps every contact or group to a random code (R07, R42, ...). The salt is random per session and kept only in memory. |
+| No contact names | `anonymize.RecipientCoder` maps every contact or group to a random code (R07, R42, ...). The salt is random per session and kept only in memory. One-to-one chats with deactivated accounts (all named "Facebook user") each get their own code. |
 | Mask what is displayed | `anonymize.mask` replaces PH phone numbers (09xx, +63), emails, URLs and digit runs of 6 or more with `[PHONE]`, `[EMAIL]`, `[URL]`, `[NUMBER]`. The app masks every message it shows, and the messages are hidden in a collapsed panel by default. |
 | No raw text on disk | Text lives only in memory (`st.session_state`). `features.prepare_messages` turns messages into numbers early. The app uses no `st.cache_data` at all, and nothing is logged or saved. |
 | Offline | No network imports (checked by `tests/test_offline_privacy.py`). Streamlit runs headless, bound to localhost, with usage stats off (`.streamlit/config.toml` and the launcher flags). |
@@ -64,7 +64,7 @@ Real exports belong outside the repository, or in `exports/`, which `.gitignore`
 | Explanation | `core/explain.py` | Neutral plain-language reasons, the agreement line, and a habits-vs-length line. |
 | Demo simulation | `core/simulate.py` | Inserts user B's window into A's timeline under normal or takeover timing (Section 4.1.3). |
 | Orchestration | `core/pipeline.py` | Runs baseline → deviation → score → reasons for one window. |
-| Interface | `app.py`, `ui/` | Streamlit pages: Load data, Your baseline, Check a window, Simulate a takeover, About. It also has a pipeline strip for the seven Table 4.5 stages, the risk result card, presenter mode, light and dark themes (system fonts only, `ui/theme.css`), and one shared Plotly template (`ui/theme.py`). |
+| Interface | `app.py`, `ui/` | Streamlit pages: Load data, Your baseline, Check a window, Simulate a takeover, Word lists, About. It also has a pipeline strip for the seven Table 4.5 stages, the risk result card, presenter mode, light and dark themes (system fonts only, `ui/theme.css`), and one shared Plotly template (`ui/theme.py`). |
 | Participant tool | `extract/extract_features.py` | Offline feature extraction with `--preview`. |
 
 All working values live in `config.toml`.

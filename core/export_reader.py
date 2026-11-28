@@ -37,6 +37,9 @@ from .zip_source import ZipTree, zip_parts
 # Read first, in this order; any other subfolder holding <thread>/message_N.json is read after them.
 THREAD_SUBFOLDERS = ("inbox", "archived_threads", "filtered_threads", "message_requests", "e2ee_cutover",
                      "e2ee_cutover_archived")
+# Names Facebook gives to deactivated or deleted accounts. Many different people share them, so a one-to-one
+# thread with such a contact is coded by its thread, not by the name.
+GENERIC_NAMES = {"", "facebook user", "messenger user", "instagram user", "deleted account"}
 MEDIA_KEYS = ("photos", "videos", "audio_files", "files", "gifs", "sticker")
 SKIP_TYPES = {"Call", "Subscribe", "Unsubscribe"}
 # System lines Facebook writes into `content` (whole-string match only).
@@ -354,8 +357,10 @@ def load_owner_messages(root: str | Path, owner: str, coder: RecipientCoder | No
         others = [p for p in thread.participants if p != owner]
         if thread.is_group:
             recipient = f"group:{thread.thread_id}"
+        elif others and others[0].strip().lower() not in GENERIC_NAMES:
+            recipient = others[0]  # by name, so a contact's inbox and e2ee_cutover threads share one code
         else:
-            recipient = others[0] if others else f"thread:{thread.thread_id}"
+            recipient = f"thread:{thread.thread_id}"  # deactivated accounts all share one generic name
         code = coder.code(recipient)
         ttype = "group" if thread.is_group else "one-to-one"
         for m in thread.messages:

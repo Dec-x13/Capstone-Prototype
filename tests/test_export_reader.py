@@ -125,3 +125,24 @@ def test_e2ee_provisional_layout(tmp_path):
     res = load_owner_messages(tmp_path, "Ana Synthetica")
     assert list(res.df["text"]) == ["hiiii 😂", "tara na"]
     assert res.n_other_dropped == 1 and res.n_owner_skipped == 1
+
+
+def _thread(folder, other, owner="Ana Synthetica", n=3, t0=1_700_000_000_000):
+    import json as _json
+    folder.mkdir(parents=True)
+    msgs = [{"sender_name": owner, "timestamp_ms": t0 + i * 1000, "content": f"msg {i}"} for i in range(n)]
+    doc = {"participants": [{"name": other}, {"name": owner}], "messages": msgs, "title": other}
+    (folder / "message_1.json").write_text(_json.dumps(doc), encoding="utf-8")
+
+
+def test_deactivated_accounts_get_separate_codes(tmp_path):
+    msgs = tmp_path / "your_facebook_activity" / "messages"
+    for i in range(3):  # three different people, all shown by Facebook as "Facebook user"
+        _thread(msgs / "inbox" / f"facebookuser_{i}", "Facebook user", t0=1_700_000_000_000 + i * 10**7)
+    # one named contact whose chat continues in e2ee_cutover keeps a single code
+    _thread(msgs / "inbox" / "maria_1", "Maria Imbento", t0=1_710_000_000_000)
+    _thread(msgs / "e2ee_cutover" / "maria_2", "Maria Imbento", t0=1_720_000_000_000)
+    df = load_owner_messages(tmp_path, "Ana Synthetica").df
+    fb, maria = df["recipient_code"].iloc[:9], df["recipient_code"].iloc[9:]  # sorted by time
+    assert fb.nunique() == 3 and maria.nunique() == 1
+    assert df["recipient_code"].nunique() == 4
