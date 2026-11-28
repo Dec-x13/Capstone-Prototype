@@ -36,6 +36,22 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 
 Dependencies: pandas, numpy, scikit-learn, streamlit, plotly, pytest (pinned in `requirements.txt`).
 
+## Simple version (everyday users)
+
+`simple_app.py` is a one-page version for people who are not researchers. Run `run_simple.bat` (Windows) or
+`./run_simple.sh` and open <http://localhost:8502>. It can run next to the full app on port 8501.
+
+1. **Open your Messenger download:** sample data, or the user's own download (unzipped folder or the folder of .zip files).
+2. **How you usually message:** four plain sentences (active hours, message length, language mix, laughter).
+3. **Check your latest messages:** the latest 12 groups of 5 messages, each shown as *Looks like you*,
+   *A little different from usual* or *Very different from usual*, with up to three reasons in everyday words,
+   and what to do in either case.
+
+An optional **simulated example** shows what a different writer looks like. The simple app uses the same pipeline,
+defaults (k = 5, N = 100, context-matched baseline) and privacy rules as the full app, shows no message text, and
+has no settings. Its reasons are the full app's reasons with research terms swapped for everyday words
+(`ui/simple.py`, `PLAIN`).
+
 ## Privacy design
 
 | Rule | How the code follows it |

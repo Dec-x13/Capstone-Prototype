@@ -1,0 +1,24 @@
+/* Simple app. Inherits colors from Streamlit's theme (see theme.css for the accent variables). */
+.sg-step { display: flex; align-items: baseline; gap: .7rem; margin: 1.6rem 0 .3rem 0; }
+.sg-step .sg-num { display: inline-flex; align-items: center; justify-content: center; flex: none;
+                   width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--bg-accent); color: #fff;
+                   font-weight: 700; font-size: 18px; }
+.sg-step .sg-title { font-size: 26px; font-weight: 700; margin: 0; }
+.sg-lead { font-size: 19px; margin: .2rem 0 .8rem 0; }
+.sg-habits { list-style: none; margin: .3rem 0 .4rem 0; padding: 0; }
+.sg-habits li { font-size: 20px; margin: .35rem 0; padding-left: 1.6rem; position: relative; }
+.sg-habits li::before { content: "•"; position: absolute; left: .4rem; color: var(--bg-accent); font-weight: 700; }
+.sg-verdict { border-left: 10px solid var(--sg-color); padding: .9rem 1.2rem; margin: .6rem 0 1rem 0;
+              background: color-mix(in srgb, currentColor 4%, transparent); }
+.sg-verdict .sg-head { font-size: 26px; font-weight: 700; margin: 0 0 .25rem 0; }
+.sg-verdict .sg-sub { font-size: 18px; margin: 0; }
+.sg-item { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-left: 8px solid var(--sg-color);
+           padding: .6rem 1rem; margin: .45rem 0; }
+.sg-item .sg-when { font-size: 16px; color: color-mix(in srgb, currentColor 72%, transparent); margin: 0; }
+.sg-item .sg-label { font-size: 20px; font-weight: 700; margin: .1rem 0; }
+.sg-item ul { margin: .2rem 0 0 1.2rem; padding: 0; }
+.sg-item li { font-size: 17px; margin: .15rem 0; }
+.sg-chip { display: inline-block; font-size: 14px; font-weight: 600; padding: .05rem .45rem; border-radius: 3px;
+           background: var(--sg-color); color: #fff; margin-left: .4rem; vertical-align: middle; }
+.sg-foot { font-size: 14px; color: color-mix(in srgb, currentColor 70%, transparent); margin-top: 2rem;
+           border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: .6rem; }
