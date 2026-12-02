@@ -389,3 +389,14 @@ def test_window_picker_shortcuts():
     assert at.slider(key="win_idx").value == 3
     click(at, key="pick_random")
     assert 1 <= at.slider(key="win_idx").value <= top
+
+
+def test_how_to_read_line_follows_timing():
+    at = new_app()
+    click(at, key="A_load")
+    click(at, key="B_load")
+    goto(at, "Simulate")
+    assert "If only the third column changes" in text(at)
+    at.radio(key="sim_cond").set_value("takeover")
+    at.run()
+    assert "column 2 can change too" in text(at)

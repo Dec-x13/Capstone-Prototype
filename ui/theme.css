@@ -41,7 +41,7 @@
             border: 2px solid currentColor; }
 .bg-label.synth { color: var(--bg-accent); }
 .bg-label.sim { color: var(--bg-sim); }
-.bg-note { font-size: 15px; color: var(--bg-muted); }
+.bg-note.bg-note { font-size: 16px; color: var(--bg-muted); }
 
 /* ---------- risk result card: the one bold element */
 .bg-risk { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: .6rem 1.6rem;
@@ -62,18 +62,18 @@
                     border-top: 1px solid var(--bg-rule); padding-top: .45rem; }
 
 /* ---------- reasons */
-.bg-reasons { margin: .2rem 0 .6rem 1.1rem; padding: 0; }
+.bg-reasons.bg-reasons { margin: .2rem 0 .6rem 1.1rem; padding: 0; }
 .bg-reasons li { font-size: 18px; margin: .25rem 0; }
 
 /* ---------- summaries */
-.bg-facts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: .3rem 0 .6rem 0; }
+.bg-facts.bg-facts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: .3rem 0 .6rem 0; }
 .bg-facts dt { color: var(--bg-muted); font-size: 16px; }
 .bg-facts dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.bg-big { font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.bg-summary-line { font-size: 18px; margin: .1rem 0 .7rem 0; }
+.bg-big.bg-big { font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bg-summary-line.bg-summary-line { font-size: 18px; margin: .1rem 0 .7rem 0; }
 
 /* ---------- empty state */
-.bg-empty { border-left: 4px solid var(--bg-rule); padding: .6rem 1rem; margin: 1rem 0; font-size: 19px; }
+.bg-empty.bg-empty { border-left: 4px solid var(--bg-rule); padding: .6rem 1rem; margin: 1rem 0; font-size: 19px; }
 
 /* compact card for side-by-side comparison */
 .bg-risk.compact { grid-template-columns: 1fr; gap: .4rem; }
@@ -101,37 +101,37 @@
 
 /* ---------- home (B2) */
 .bg-home { margin: .6rem 0 1rem 0; }
-.bg-kicker { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--bg-muted); }
-.bg-story { font-size: 21px; line-height: 1.5; margin: .3rem 0 0 1.3rem; padding: 0; max-width: 62ch; }
+.bg-kicker.bg-kicker { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--bg-muted); }
+.bg-story.bg-story { font-size: 21px; line-height: 1.5; margin: .3rem 0 0 1.3rem; padding: 0; max-width: 62ch; }
 .bg-story li { margin: .3rem 0; }
-.bg-idea { font-size: 26px; font-weight: 650; line-height: 1.35; max-width: 50ch; margin: 1.2rem 0;
+.bg-idea.bg-idea { font-size: 26px; font-weight: 650; line-height: 1.35; max-width: 50ch; margin: 1.2rem 0;
            padding-left: 1rem; border-left: 6px solid var(--bg-accent); }
-.bg-cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+.bg-cards.bg-cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
             margin: .6rem 0; padding: 0; }
 .bg-card { border: 1px solid var(--bg-rule); padding: 1rem 1.1rem; background: var(--bg-surface); }
 .bg-card-n { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center;
              border-radius: 50%; background: var(--bg-accent); color: #fff; font-weight: 700; }
-.bg-card-t { font-size: 20px; font-weight: 650; margin: .5rem 0 .1rem 0; }
-.bg-card-d { font-size: 17px; margin: 0; color: var(--bg-muted); }
-.bg-offline { font-size: 18px; font-weight: 600; margin-top: .8rem; }
+.bg-card-t.bg-card-t { font-size: 20px; font-weight: 650; margin: .5rem 0 .1rem 0; }
+.bg-card-d.bg-card-d { font-size: 17px; margin: 0; color: var(--bg-muted); }
+.bg-offline.bg-offline { font-size: 18px; font-weight: 600; margin-top: .8rem; }
 
 /* ---------- simulate (B4) */
-.bg-howto { font-size: 18px; margin: .6rem 0; padding: .5rem .9rem; border-left: 5px solid var(--bg-sim); }
+.bg-howto.bg-howto { font-size: 18px; margin: .6rem 0; padding: .5rem .9rem; border-left: 5px solid var(--bg-sim); }
 
 /* ---------- content + behavior (B5) */
 .bg-grid2 { display: grid; grid-template-columns: 1fr 3fr 3fr; gap: 8px; }
-.bg-colh { font-weight: 700; font-size: 17px; margin: 0; }
+.bg-colh.bg-colh { font-weight: 700; font-size: 17px; margin: 0; }
 .bg-cell { border: 1px solid var(--bg-rule); padding: .7rem .9rem; margin-bottom: .6rem; background: var(--bg-surface); }
-.bg-cell-t { font-size: 19px; font-weight: 700; margin: 0; }
-.bg-cell-n { font-size: 16px; color: var(--bg-muted); margin: .1rem 0 .4rem 0; }
-.bg-views { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; margin: 0; }
+.bg-cell-t.bg-cell-t { font-size: 19px; font-weight: 700; margin: 0; }
+.bg-cell-n.bg-cell-n { font-size: 16px; color: var(--bg-muted); margin: .1rem 0 .4rem 0; }
+.bg-views.bg-views { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; margin: 0; }
 .bg-views dt { font-size: 15px; color: var(--bg-muted); }
 .bg-views dd { margin: 0; font-size: 17px; }
 .bg-mini { font-weight: 700; color: var(--bg-risk); }
-.bg-rule { font-size: 18px; margin: .6rem 0 .2rem 0; }
+.bg-rule.bg-rule { font-size: 18px; margin: .6rem 0 .2rem 0; }
 
 /* ---------- guided demo (B1) and startup check (B8) */
 .bg-stepbar { border: 2px solid var(--bg-accent); padding: .5rem .9rem; margin: .2rem 0 .4rem 0; }
-.bg-step-n { font-size: 20px; font-weight: 700; margin: 0; }
-.bg-step-a { font-size: 18px; margin: .2rem 0 0 0; }
-.bg-ready { color: #2F6B3F; font-weight: 700; margin: .3rem 0 0 0; }
+.bg-step-n.bg-step-n { font-size: 20px; font-weight: 700; margin: 0; }
+.bg-step-a.bg-step-a { font-size: 18px; margin: .2rem 0 0 0; }
+.bg-ready.bg-ready { color: #2F6B3F; font-weight: 700; margin: .3rem 0 0 0; }

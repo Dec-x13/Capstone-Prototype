@@ -23,7 +23,7 @@ STEPS = [
      "compared with. For the owner's own messages it should mostly say Low.", ["hl_card_check"]),
     ("Simulate", "What happens when someone else writes?",
      "Three columns: the owner's own later messages, the owner's messages inserted from another time, and a "
-     "different writer inserted. Only the third should change.", ["hl_compare"]),
+     "different writer inserted. With normal timing, only the third should change.", ["hl_compare"]),
     ("Content + behavior", "Why not just look for scam words?",
      "Money requests also appear in honest messages, and a takeover can happen without them. Behavior shows who is "
      "writing; content shows what is asked.", ["hl_hybrid"]),

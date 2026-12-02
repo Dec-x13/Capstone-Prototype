@@ -33,7 +33,7 @@ def render() -> None:
        f'<b>{b.n_windows} overlapping windows of {term("window", "k")} = {k}</b> · '
        f'{bm["ts"].iloc[0]:%b %d, %Y} to {bm["ts"].iloc[-1]:%b %d, %Y}</p>')
     with st.container(key="hl_profile"):
-        md(f'<p class="bg-note"><b>N</b>: {definition("baseline")} <b>k</b>: {definition("window")}</p>')
+        md(f'<p class="bg-summary-line"><b>N</b>: {definition("baseline")} <b>k</b>: {definition("window")}</p>')
 
     laugh = bm["laugh"].value_counts(normalize=True).reindex(LAUGH_STYLES, fill_value=0)
     top_laugh = laugh.drop("none").idxmax()

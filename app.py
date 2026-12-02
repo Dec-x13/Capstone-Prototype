@@ -44,7 +44,7 @@ with st.sidebar:
         md(badge(SYNTH_LABEL, "synth"))
     guided_on = st.toggle("Guided demo", key="guided", on_change=guided.start,
                           help="Seven steps with Back and Next; each answers one question the panel may ask.")
-    st.button("Reset", on_click=reset, use_container_width=True, help="Clear all loaded data and start over.")
+    st.button("Reset", on_click=reset, use_container_width=True)
     startup.sample_button("side_sample")
     if not presenter:
         ss["rehearsed"] = int(st.number_input("Rehearsed window number (this session)", 0, 100000,

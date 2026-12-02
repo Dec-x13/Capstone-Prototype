@@ -205,7 +205,7 @@ def timeline_chart(table: pd.DataFrame, baseline: range, window: range) -> go.Fi
                           dict(count=1, label="1 day", step="day", stepmode="backward"),
                           dict(count=7, label="1 week", step="day", stepmode="backward"),
                           dict(count=1, label="1 month", step="month", stepmode="backward"),
-                          dict(step="all", label="All shown")], x=0, y=1.02)),
+                          dict(step="all", label="All shown")], x=1, xanchor="right", y=1.12)),
                       yaxis=dict(title="hour of day", range=[24, 0], tickvals=[0, 6, 12, 18, 24],
                                  ticktext=["12 AM", "6 AM", "12 PM", "6 PM", "12 AM"]))
     return fig

@@ -37,6 +37,9 @@ COLUMNS = [
 ]
 HOW_TO_READ = ("If only the third column changes, the system is reacting to a different writer, not to the owner "
                "having an unusual day or to how the test was built.")
+HOW_TO_READ_TAKEOVER = ("Takeover timing changes when and to whom messages are sent, on purpose. That alone is unusual, so "
+                        "column 2 can change too. Compare columns 2 and 3: the difference is what the different writing "
+                        "adds. For the cleanest check, use normal timing.")
 RUNS = 20
 
 
@@ -84,7 +87,8 @@ def render(presenter: bool) -> None:
                                           use_context=ctx,
                                           progress=lambda i, m: bar.progress(i / m, text=f"Run {i} of {m} done")))
 
-    md(f'<p class="bg-howto"><b>How to read this:</b> {HOW_TO_READ}</p>')
+    md(f'<p class="bg-howto"><b>How to read this:</b> '
+       f'{HOW_TO_READ if cond == "normal" else HOW_TO_READ_TAKEOVER}</p>')
     if "sim20" in ss:
         repeat_strips(*ss["sim20"])
     if "sim3" not in ss:
@@ -117,8 +121,7 @@ def repeat_strips(cond: str, rows: list[tuple[str, str, str]]) -> None:
                                 for lv in levels], line=dict(width=2, color=[RISK_COLORS[lv] for lv in levels])),
             hovertemplate="run %{x}: %{text}<extra></extra>", text=levels, showlegend=False))
     counts = [sum(r[j] != "Low" for r in rows) for j in range(3)]
-    fig.update_layout(title=f"Risk level per run ({' · '.join(f'{lab}: Medium or High {n} of {len(rows)}' for lab, n in zip(labels, counts))})"
-                      + plot_sec("Section 4.1.3"),
+    fig.update_layout(title="Risk level per run" + plot_sec("Section 4.1.3"),
                       height=250, xaxis=dict(title="run", dtick=1, range=[0.5, len(rows) + 0.5]),
                       yaxis=dict(autorange="reversed"), margin=dict(l=130))
     show(fig, "sim20_strips")
