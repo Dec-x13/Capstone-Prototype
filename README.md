@@ -36,24 +36,40 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 
 Dependencies: pandas, numpy, scikit-learn, streamlit, plotly, pytest (pinned in `requirements.txt`).
 
+## Simple version (everyday users)
+
+`simple_app.py` is a one-page version for people who are not researchers. Run `run_simple.bat` (Windows) or
+`./run_simple.sh` and open <http://localhost:8502>. It can run next to the full app on port 8501.
+
+1. **Open your Messenger download:** sample data, or the user's own download (unzipped folder or the folder of .zip files).
+2. **How you usually message:** four plain sentences (active hours, message length, language mix, laughter).
+3. **Check your latest messages:** the latest 12 groups of 5 messages, each shown as *Looks like you*,
+   *A little different from usual* or *Very different from usual*, with up to three reasons in everyday words,
+   and what to do in either case.
+
+An optional **simulated example** shows what a different writer looks like. The simple app uses the same pipeline,
+defaults (k = 5, N = 100, context-matched baseline) and privacy rules as the full app, shows no message text, and
+has no settings. Its reasons are the full app's reasons with research terms swapped for everyday words
+(`ui/simple.py`, `PLAIN`).
+
 ## Privacy design
 
 | Rule | How the code follows it |
 |---|---|
 | Keep only the owner's sent messages | `export_reader.load_owner_messages` drops other senders' messages while each thread file is read, and then clears each thread's message list. |
-| No contact names | `anonymize.RecipientCoder` maps every contact or group to a random code (R07, R42, ...). The salt is random per session and kept only in memory. |
+| No contact names | `anonymize.RecipientCoder` maps every contact or group to a random code (R07, R42, ...). The salt is random per session and kept only in memory. One-to-one chats with deactivated accounts (all named "Facebook user") each get their own code. |
 | Mask what is displayed | `anonymize.mask` replaces PH phone numbers (09xx, +63), emails, URLs and digit runs of 6 or more with `[PHONE]`, `[EMAIL]`, `[URL]`, `[NUMBER]`. The app masks every message it shows, and the messages are hidden in a collapsed panel by default. |
 | No raw text on disk | Text lives only in memory (`st.session_state`). `features.prepare_messages` turns messages into numbers early. The app uses no `st.cache_data` at all, and nothing is logged or saved. |
 | Offline | No network imports (checked by `tests/test_offline_privacy.py`). Streamlit runs headless, bound to localhost, with usage stats off (`.streamlit/config.toml` and the launcher flags). |
 | Participant extraction | `extract/extract_features.py` writes only timestamps, recipient codes, numeric features and salted-hash counts. A test checks that no original token appears in the output. |
 
-Real exports belong outside the repository, or in `exports/`, which `.gitignore` excludes.
+Real exports belong outside the repository, or in `exports/`, which `.gitignore` excludes. They can stay zipped: the reader opens only the message JSON inside the zips, in memory.
 
 ## Modules (pipeline order, Section 4.2.3 / Table 4.5)
 
 | Pipeline step | Module | What it does |
 |---|---|---|
-| Data acquisition | `core/export_reader.py` | Auto-detects the export layout (registry; currently `legacy` `messages/inbox`, `dyi_2024` `your_facebook_activity/messages`, and a **provisional** `e2ee` reader). Fixes Facebook's latin-1/UTF-8 encoding bug. Keeps the owner's text messages and skips media, calls, unsent messages and system placeholders. Returns `ts` (Asia/Manila), `recipient_code`, `thread_type`, `text`. |
+| Data acquisition | `core/export_reader.py`, `core/zip_source.py` | Auto-detects the export layout (registry; currently `legacy` `messages/inbox`, `dyi_2024` `your_facebook_activity/messages`, checked against a real 2026 export, and a **provisional** `e2ee` reader). Reads every thread subfolder, including `e2ee_cutover`. Accepts an unzipped folder, one .zip, or the folder of .zip parts Facebook splits a large export into; zips are read in place and only the message JSON is opened, so nothing is extracted. Fixes Facebook's latin-1/UTF-8 encoding bug. Keeps the owner's text messages and skips media, calls, unsent messages and system lines ("You joined the call", "You pinned a message", ...). Returns `ts` (Asia/Manila), `recipient_code`, `thread_type`, `text`. |
 | Anonymization | `core/anonymize.py` | Random recipient codes and display masking. |
 | Language tagging | `core/language_tagger.py`, `wordlists/` | Tags each token as bikol, tagalog, english, ambiguous or other. Stretched letters are shortened (3+ repeats become 1, then 2) before lookup, and abbreviations are expanded. Also computes code-switching and the dominant mix rule (below). |
 | Windowing | `core/windows.py` | Windows of k messages (1/3/5/10). The baseline is the previous N messages (50/100/150/200), split into sliding windows of size k. A burst means each message comes within 60 s of the previous one. |
@@ -62,10 +78,13 @@ Real exports belong outside the repository, or in `exports/`, which `.gitignore`
 | Deviation | `core/deviation.py` | z-scores with a std floor, n-gram cosine distance, entropy ΔH, agreement score, topic-independent vs length-based summary scores, and the context-matched baseline. |
 | Scoring | `core/scorer.py` | Pluggable detector (Isolation Forest now; Extended Isolation Forest and One-Class SVM are compared later in the thesis), max-\|z\| fallback, and prototype percentile cutoffs. |
 | Explanation | `core/explain.py` | Neutral plain-language reasons, the agreement line, and a habits-vs-length line. |
-| Demo simulation | `core/simulate.py` | Inserts user B's window into A's timeline under normal or takeover timing (Section 4.1.3). |
+| Demo simulation | `core/simulate.py` | **Different writer (demo)**: inserts user B's ordinary messages into A's timeline under normal or takeover timing (provisional values in `[simulation]`). Not a reported takeover (Section 4.1.3). `compare_three` adds the owner's own later window and the self-insertion control, through the same insertion code. |
+| Content indicators | `core/content.py`, `wordlists/content_cues.toml` | Six Table 4.3 content indicators as keyword and pattern rules (Bikol, Tagalog, English) and a transparent combined rule. Prototype rules, not trained models (Experiment 1, Section 4.4). |
+| Donation | `core/donation.py`, `extract/donate.py` | Section 4.3.2 donation mode: choose only the other account's messages, confirm the takeover, redact, keep gaps not dates, review and save; researcher second check. |
 | Orchestration | `core/pipeline.py` | Runs baseline → deviation → score → reasons for one window. |
-| UI | `app.py` | Streamlit tabs: Load, Baseline, Check a window, Simulate, About. |
+| Interface | `app.py`, `ui/` | Streamlit pages: Home, Load data, Your baseline, Check a window, Simulate, Content + behavior, Word lists, About, plus the Donation tool and a seven-step **Guided demo** (`ui/guided.py`), a glossary (`ui/glossary.py`), per-page questions (`ui/qa.py`) and a startup check (`ui/startup.py`). It also has a pipeline strip for the seven Table 4.5 stages, the risk result card, presenter mode, light and dark themes (system fonts only, `ui/theme.css`), and one shared Plotly template (`ui/theme.py`). |
 | Participant tool | `extract/extract_features.py` | Offline feature extraction with `--preview`. |
+| Internal check | `tools/natural_variation.py` | How often the owner's own windows are flagged or changed, per N and k. Numbers only; not a result for the paper. |
 
 All working values live in `config.toml`.
 
@@ -96,9 +115,16 @@ All working values live in `config.toml`.
 - **Detector input:** this is `[scorer].detector_input`. The default `group_max` gives the Isolation Forest the
   largest |z| in each of the six groups. The full 24 z-scores (`features`) hid large deviations on the synthetic sample.
   Isolation Forest picks split features at random and cannot split on features that never vary in the baseline.
-- **Risk level:** this is the percentile of the window's detector score among the owner's own baseline windows. Above
+- **Calibration on held-out windows (`[calibration]`):** the baseline windows are split by time. The detector and the
+  z-score reference use the earlier 60%; the latest 40% are held out, with the k − 1 windows in between dropped so the
+  two sets share no message. The held-out windows set both cutoffs below. A baseline too small for this falls back to
+  calibrating on the training windows.
+- **Changed group:** a group counts as changed when its largest |z| passes that group's cutoff: the |z| exceeded by 5%
+  of the held-out windows, never below 2.0. The agreement score counts these groups.
+- **Risk level:** this is the percentile of the window's detector score among the held-out windows' scores. Above
   the 99th percentile with agreement ≥ 2 is High, above the 95th is Medium, and anything else is Low. The max-|z|
-  fallback is always shown beside the result.
+  fallback is always shown beside the result. `tools/natural_variation.py` reports how often the owner's own windows
+  are flagged, as an internal check.
 - **Bursts, messages per hour:** bubbles per burst is computed inside the window. Messages per hour floors the span
   at 1 minute. Timing features are undefined for k = 1 and are skipped.
 - **Takeover simulation:** this picks 2–6 recipients (capped at k), with gaps of 5–90 s at a random hour. B's first
@@ -131,6 +157,6 @@ No real person's messages are in it.
 - Feasibility only: there are no labeled takeover data and no performance figures.
 - The word lists are seeds. A native speaker must review them, and the tagger must be checked against 500 hand-labeled words.
 - The cutoffs are prototype cutoffs.
-- The E2EE-download reader is provisional until it has been checked against a real file.
+- The separate E2EE-download reader is provisional. The real 2026 export put encrypted chats in `e2ee_cutover/`, which the main reader handles.
 - A behavior change has many innocent causes, such as a new topic, a new group or a different device. The output says "unusual for this user", not "not the user".
 - Sliding baseline windows overlap, so they are not independent samples.

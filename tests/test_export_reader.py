@@ -84,6 +84,28 @@ def test_recipient_codes_and_thread_types(df_a):
     assert df_a["recipient_code"].nunique() == 8
 
 
+def test_skipped_counts_by_kind(load_a):
+    by = load_a.skipped_by_kind
+    assert set(by) <= {"media", "unsent", "call", "other"}
+    assert sum(by.values()) == load_a.n_owner_skipped
+    # the synthetic generator writes photos, stickers and unsent placeholders (calls are rare; see precedence test)
+    assert by.get("media", 0) > 0 and by.get("unsent", 0) > 0
+    s = load_a.summary()
+    assert s["skipped media"] == by["media"] and s["skipped call"] == by.get("call", 0)
+
+
+def test_skip_kind_precedence():
+    from core.export_reader import _parse_classic_message
+    assert _parse_classic_message({"sender_name": "x", "timestamp_ms": 1, "is_unsent": True,
+                                   "photos": [{}]}).kind == "unsent"
+    assert _parse_classic_message({"sender_name": "x", "timestamp_ms": 1, "call_duration": 5,
+                                   "content": "x called you."}).kind == "call"
+    assert _parse_classic_message({"sender_name": "x", "timestamp_ms": 1, "sticker": {}}).kind == "media"
+    assert _parse_classic_message({"sender_name": "x", "timestamp_ms": 1,
+                                   "content": "Reacted 😂 to your message"}).kind == "other"
+    assert _parse_classic_message({"sender_name": "x", "timestamp_ms": 1, "content": "dai pa"}).kind == "text"
+
+
 def test_summary_has_counts_only(load_a):
     s = load_a.summary()
     assert s["messages kept"] == len(load_a.df)
@@ -103,3 +125,24 @@ def test_e2ee_provisional_layout(tmp_path):
     res = load_owner_messages(tmp_path, "Ana Synthetica")
     assert list(res.df["text"]) == ["hiiii 😂", "tara na"]
     assert res.n_other_dropped == 1 and res.n_owner_skipped == 1
+
+
+def _thread(folder, other, owner="Ana Synthetica", n=3, t0=1_700_000_000_000):
+    import json as _json
+    folder.mkdir(parents=True)
+    msgs = [{"sender_name": owner, "timestamp_ms": t0 + i * 1000, "content": f"msg {i}"} for i in range(n)]
+    doc = {"participants": [{"name": other}, {"name": owner}], "messages": msgs, "title": other}
+    (folder / "message_1.json").write_text(_json.dumps(doc), encoding="utf-8")
+
+
+def test_deactivated_accounts_get_separate_codes(tmp_path):
+    msgs = tmp_path / "your_facebook_activity" / "messages"
+    for i in range(3):  # three different people, all shown by Facebook as "Facebook user"
+        _thread(msgs / "inbox" / f"facebookuser_{i}", "Facebook user", t0=1_700_000_000_000 + i * 10**7)
+    # one named contact whose chat continues in e2ee_cutover keeps a single code
+    _thread(msgs / "inbox" / "maria_1", "Maria Imbento", t0=1_710_000_000_000)
+    _thread(msgs / "e2ee_cutover" / "maria_2", "Maria Imbento", t0=1_720_000_000_000)
+    df = load_owner_messages(tmp_path, "Ana Synthetica").df
+    fb, maria = df["recipient_code"].iloc[:9], df["recipient_code"].iloc[9:]  # sorted by time
+    assert fb.nunique() == 3 and maria.nunique() == 1
+    assert df["recipient_code"].nunique() == 4

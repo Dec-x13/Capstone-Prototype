@@ -21,7 +21,7 @@ near_identical_similarity = 0.9 # char n-gram cosine similarity for "repeated se
 mix_second_share = 0.20
 
 [deviation]
-z_threshold = 2.0               # |z| above this marks a feature as deviating (working value)
+z_threshold = 2.0               # floor for each group's calibrated |z| cutoff (working value)
 std_floor = 0.05                # guards against std = 0
 context_min_windows = 10        # windows to the same recipient needed for a context-matched baseline
 
@@ -37,8 +37,24 @@ n_estimators = 200
 random_state = 42
 small_baseline_windows = 30     # below this, the simple max-|z| fallback is emphasised
 
+[simulation]
+# Takeover timing for the "Different writer (demo)" insertion.
+# Provisional. Will be replaced by the time gaps of the donated reported-takeover messages (Section 4.1.3).
+takeover_min_recipients = 2
+takeover_max_recipients = 6
+takeover_min_gap_seconds = 5
+takeover_max_gap_seconds = 90
+
+[calibration]
+# Prototype cutoffs are set on HELD-OUT windows. The baseline windows are split by time: the detector and the
+# z-score reference use the earlier windows; the Medium/High cutoffs and the per-group "changed" cutoffs come from
+# the later windows, skipping the k - 1 windows in between so the two sets share no message.
+holdout_share = 0.4             # share of the baseline windows (the latest ones) used only for calibration
+group_change_rate = 0.05        # each group's cutoff = the |z| exceeded by this share of held-out windows
+min_holdout_windows = 10        # fewer held-out windows than this: calibrate on the training windows (old rule)
+
 [risk]
-# Prototype cutoffs: percentile of the window's score among the owner's own baseline windows.
+# Prototype cutoffs: percentile of the window's score among the owner's held-out baseline windows.
 medium_percentile = 95
 high_percentile = 99
 high_min_agreement = 2          # High also requires at least this many behaviour groups changed

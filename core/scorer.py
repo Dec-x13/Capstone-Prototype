@@ -9,8 +9,12 @@ Detector input (config [scorer].detector_input): by default each window is summa
 
 Fallback score (for small baselines): the largest |z| in the window.
 
+Calibration (config [calibration]): the detector is trained on the EARLIER baseline windows only; the window's
+percentile is computed among the detector scores of the LATER, held-out baseline windows, which share no message
+with the training windows. (With too few windows it falls back to the training windows.)
+
 Risk levels (PROTOTYPE CUTOFFS, not the validated thresholds of Section 4.2.2):
-  percentile of the window's score among the owner's own baseline windows' scores
+  percentile of the window's score among the owner's held-out baseline windows' scores
   > high_percentile (99) and agreement >= high_min_agreement (2)  -> High
   > medium_percentile (95)                                         -> Medium
   otherwise                                                        -> Low
@@ -106,7 +110,9 @@ class ScoreResult:
     fallback_percentile: float
     small_baseline: bool
     level: str
-    n_reference_windows: int
+    n_reference_windows: int        # training windows
+    n_calibration_windows: int = 0  # held-out windows the percentile is computed on
+    calibrated: bool = False
 
     @property
     def level_basis(self) -> str:
@@ -128,18 +134,20 @@ def detector_input(Z: np.ndarray, mode: str | None = None) -> np.ndarray:
 
 
 def score_window(dev: Deviation, baseline: Baseline, detector: str | None = None,
-                 agreement: int | None = None) -> ScoreResult:
-    """`dev` supplies the deviation vector and reference windows for the detector.
+                 agreement: int | None = None, holdout: np.ndarray | None = None,
+                 calibrated: bool = False) -> ScoreResult:
+    """`dev` supplies the deviation vector and the training (reference) windows for the detector.
+    `holdout` marks the baseline windows the percentile is computed on (default: the training windows).
     `agreement` (default: dev.agreement) is the agreement score used for the High rule."""
     Z = baseline_deviation_matrix(baseline, dev.reference)
     X = detector_input(Z)
     det = make_detector(detector).fit(X)
-    base_scores = det.score(X)
+    Zc = Z if holdout is None else baseline_deviation_matrix(baseline, dev.reference, rows=holdout)
+    cal_scores = det.score(detector_input(Zc))
     s = float(det.score(detector_input(dev.vector()))[0])
-    pct = percentile_of(s, base_scores)
+    pct = percentile_of(s, cal_scores)
     fb = dev.max_abs_z
-    fb_base = np.abs(Z).max(axis=1)
-    fb_pct = percentile_of(fb, fb_base)
+    fb_pct = percentile_of(fb, np.abs(Zc).max(axis=1))
     small = len(X) < cfg("scorer", "small_baseline_windows")
     level = risk_level(pct, dev.agreement if agreement is None else agreement)
-    return ScoreResult(det.name, s, pct, fb, fb_pct, small, level, len(X))
+    return ScoreResult(det.name, s, pct, fb, fb_pct, small, level, len(X), len(Zc), calibrated)

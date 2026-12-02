@@ -145,3 +145,70 @@ def dominant_mix(shares: dict[str, float], second_share: float | None = None) ->
     if known[second] / total >= second_share:
         return MIX_NAMES[frozenset({top, second})]
     return SINGLE_NAMES[top]
+
+
+# ----------------------------------------------------------------------------- word-list review (researcher tool)
+def unknown_word_counts(texts, min_count: int = 3, wordlist_dir: str | None = None) -> list[tuple[str, int]]:
+    """Most frequent words that are in no word list, most frequent first.
+    Letters only (no digits, so no phone or account numbers), at least 2 letters, laughter excluded, stretched
+    letters shortened ("grabeee" -> "grabe"). Returns words and counts only; the messages are not kept."""
+    from collections import Counter
+    counts: Counter = Counter()
+    for text in texts:
+        for tok in tokenize(text):
+            w = re.sub(r"[\W_]", "", tok.lower())
+            if len(w) < 2 or not w.isalpha() or is_laughter(w) or is_emoji(tok):
+                continue
+            if tag_token(w, wordlist_dir) == "other":
+                counts[destretch(w)[0]] += 1
+    return [(w, c) for w, c in counts.most_common() if c >= min_count]
+
+
+def unknown_word_table(texts, min_count: int = 3, exclude=None, wordlist_dir: str | None = None) -> list[dict]:
+    """Like unknown_word_counts, plus a `possible_name` flag: the word is capitalized in most of its uses that are
+    not at the start of a message. `exclude(word) -> bool` drops words outright (e.g. participant names)."""
+    from collections import Counter
+    counts: Counter = Counter()
+    caps: Counter = Counter()
+    mid: Counter = Counter()
+    for text in texts:
+        for i, tok in enumerate(tokenize(text)):
+            w = re.sub(r"[\W_]", "", tok.lower())
+            if len(w) < 2 or not w.isalpha() or is_laughter(w) or is_emoji(tok):
+                continue
+            if tag_token(w, wordlist_dir) != "other":
+                continue
+            base = destretch(w)[0]
+            counts[base] += 1
+            if i > 0:
+                mid[base] += 1
+                caps[base] += tok[:1].isupper() and not tok.isupper()
+    out = []
+    for w, c in counts.most_common():
+        if c < min_count:
+            break
+        if exclude is not None and exclude(w):
+            continue
+        out.append({"word": w, "count": c, "possible_name": mid[w] > 0 and caps[w] / mid[w] >= 0.5})
+    return out
+
+
+def add_words(lang: str, words, wordlist_dir: str | None = None) -> int:
+    """Append reviewed words to wordlists/<lang>.txt (skipping ones already there) and reload the lexicon.
+    Returns how many were added. A word added to a second language becomes `ambiguous` automatically."""
+    if lang not in LANGS:
+        raise ValueError(f"unknown language: {lang}")
+    path = (Path(wordlist_dir) if wordlist_dir else WORDLIST_DIR) / f"{lang}.txt"
+    have = _read_list(path)
+    new = []
+    for w in words:
+        w = re.sub(r"[\W_]", "", str(w).lower())
+        if w and w.isalpha() and w not in have and w not in new:
+            new.append(w)
+    if new:
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        sep = "" if (not text or text.endswith("\n")) else "\n"
+        path.write_text(text + sep + "# --- added with the word-review page\n" * (
+            "# --- added with the word-review page" not in text) + "\n".join(new) + "\n", encoding="utf-8")
+        load_lexicon.cache_clear()
+    return len(new)

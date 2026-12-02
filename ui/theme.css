@@ -1,0 +1,137 @@
+/* BehaviorGuard UI. Injected once by ui/theme.py.
+   Text, rules and surfaces derive from the inherited text color, so they follow Streamlit's light or dark
+   theme even when it is switched live. Only the accent colors need a dark-mode variant.
+   Selectors are scoped to our own .bg-* classes, except focus rings and presenter zoom. */
+:root {
+  --bg-accent: #0E6B6B;   /* Naga teal */
+  --bg-sim: #8F5A00;      /* ochre */
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg-accent: #5FB8B3; --bg-sim: #E0A84A; }
+}
+.bg-header, .bg-pipeline, .bg-risk, .bg-facts, .bg-empty, .bg-reasons, .bg-summary-line, .bg-label, .bg-note,
+.bg-home, .bg-cards, .bg-idea, .bg-offline, .bg-stepbar, .bg-term, .bg-sec, .bg-qa, .bg-howto,
+.bg-cell, .bg-grid2, .bg-rule {
+  --bg-text: currentColor;
+  --bg-muted: color-mix(in srgb, currentColor 72%, transparent);
+  --bg-rule: color-mix(in srgb, currentColor 28%, transparent);
+  --bg-surface: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+/* ---------- accessibility */
+:focus-visible { outline: 3px solid var(--bg-accent) !important; outline-offset: 2px !important; }
+
+/* ---------- header */
+.bg-header { margin: 0 0 .4rem 0; }
+.bg-header .bg-name { font-size: 34px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin: 0; }
+.bg-header .bg-tagline { font-size: 19px; margin: .2rem 0 0 0; }
+.bg-header .bg-status { font-size: 15px; color: var(--bg-muted); margin: .35rem 0 0 0; }
+.bg-header .bg-status b { color: var(--bg-text); font-weight: 600; }
+
+/* ---------- pipeline strip */
+.bg-pipeline { display: flex; flex-wrap: wrap; gap: .2rem 0; align-items: center; margin: .5rem 0 .9rem 0;
+               padding: .45rem 0; border-top: 1px solid var(--bg-rule); border-bottom: 1px solid var(--bg-rule);
+               font-size: 14px; }
+.bg-stage { color: var(--bg-muted); padding: .1rem .25rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+.bg-stage.on { color: var(--bg-accent); font-weight: 700; border-bottom-color: var(--bg-accent); }
+.bg-sep { color: var(--bg-muted); padding: 0 .1rem; }
+
+/* ---------- labels */
+.bg-label { display: inline-block; font-size: 15px; font-weight: 600; padding: .15rem .55rem; border-radius: 3px;
+            border: 2px solid currentColor; }
+.bg-label.synth { color: var(--bg-accent); }
+.bg-label.sim { color: var(--bg-sim); }
+.bg-note.bg-note { font-size: 16px; color: var(--bg-muted); }
+
+/* ---------- risk result card: the one bold element */
+.bg-risk { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: .6rem 1.6rem;
+           border: 1px solid var(--bg-rule); border-left: 12px solid var(--bg-risk); padding: 1rem 1.3rem;
+           margin: .4rem 0 .9rem 0; background: var(--bg-surface); }
+.bg-risk .bg-level { font-size: 56px; font-weight: 750; line-height: 1; margin: 0; }
+.bg-risk .bg-meter { display: flex; gap: 5px; margin: .55rem 0 .35rem 0; }
+.bg-risk .bg-meter span { width: 34px; height: 11px; border: 2px solid var(--bg-risk); }
+.bg-risk .bg-meter span.on { background: var(--bg-risk); }
+.bg-risk .bg-chip { display: inline-block; background: var(--bg-risk); color: #fff; font-weight: 600;
+                    font-size: 15px; padding: .1rem .5rem; border-radius: 3px; }
+.bg-risk .bg-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: .1rem 0 .35rem 0; }
+.bg-risk .bg-sq { font-size: 13px; padding: .12rem .4rem; border: 2px solid var(--bg-risk); }
+.bg-risk .bg-sq.on { background: var(--bg-risk); color: #fff; }
+.bg-risk .bg-agree { font-size: 22px; font-weight: 650; margin: 0 0 .25rem 0; }
+.bg-risk .bg-line { font-size: 17px; margin: .15rem 0; }
+.bg-risk .bg-foot { grid-column: 1 / -1; font-size: 15px; color: var(--bg-muted);
+                    border-top: 1px solid var(--bg-rule); padding-top: .45rem; }
+
+/* ---------- reasons */
+.bg-reasons.bg-reasons { margin: .2rem 0 .6rem 1.1rem; padding: 0; }
+.bg-reasons li { font-size: 18px; margin: .25rem 0; }
+
+/* ---------- summaries */
+.bg-facts.bg-facts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: .3rem 0 .6rem 0; }
+.bg-facts dt { color: var(--bg-muted); font-size: 16px; }
+.bg-facts dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bg-big.bg-big { font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bg-summary-line.bg-summary-line { font-size: 18px; margin: .1rem 0 .7rem 0; }
+
+/* ---------- empty state */
+.bg-empty.bg-empty { border-left: 4px solid var(--bg-rule); padding: .6rem 1rem; margin: 1rem 0; font-size: 19px; }
+
+/* compact card for side-by-side comparison */
+.bg-risk.compact { grid-template-columns: 1fr; gap: .4rem; }
+.bg-risk.compact .bg-level { font-size: 46px; }
+
+@media (max-width: 800px) { .bg-risk { grid-template-columns: 1fr; } }
+
+/* ---------- risk card, four lines (B7) */
+.bg-risk { display: block; }
+.bg-risk .bg-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
+.bg-risk .bg-shape { font-size: 40px; line-height: 1; color: var(--bg-risk); }
+.bg-risk .bg-level { font-size: 52px; font-weight: 750; line-height: 1; }
+.bg-risk .bg-meter { display: inline-flex; margin: 0; }
+.bg-risk .bg-l2 { margin-top: .6rem; }
+.bg-risk .bg-l3 { font-size: 20px; margin: .4rem 0 .2rem 0; }
+.bg-risk .bg-l4 { font-size: 15px; color: var(--bg-muted); margin: 0; }
+.bg-risk .bg-action { font-size: 17px; font-weight: 600; margin: .5rem 0 0 0; padding-top: .4rem;
+                      border-top: 1px solid var(--bg-rule); }
+.bg-risk.compact .bg-level { font-size: 42px; }
+
+/* ---------- glossary terms and manuscript references (B3) */
+.bg-term { border-bottom: 1px dotted currentColor; cursor: help; }
+.bg-term .bg-q { font-size: 11px; font-weight: 700; color: var(--bg-accent); margin-left: 2px; }
+.bg-sec { font-size: 13px; font-weight: 400; color: var(--bg-muted); margin-left: .4rem; white-space: nowrap; }
+
+/* ---------- home (B2) */
+.bg-home { margin: .6rem 0 1rem 0; }
+.bg-kicker.bg-kicker { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--bg-muted); }
+.bg-story.bg-story { font-size: 21px; line-height: 1.5; margin: .3rem 0 0 1.3rem; padding: 0; max-width: 62ch; }
+.bg-story li { margin: .3rem 0; }
+.bg-idea.bg-idea { font-size: 26px; font-weight: 650; line-height: 1.35; max-width: 50ch; margin: 1.2rem 0;
+           padding-left: 1rem; border-left: 6px solid var(--bg-accent); }
+.bg-cards.bg-cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+            margin: .6rem 0; padding: 0; }
+.bg-card { border: 1px solid var(--bg-rule); padding: 1rem 1.1rem; background: var(--bg-surface); }
+.bg-card-n { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center;
+             border-radius: 50%; background: var(--bg-accent); color: #fff; font-weight: 700; }
+.bg-card-t.bg-card-t { font-size: 20px; font-weight: 650; margin: .5rem 0 .1rem 0; }
+.bg-card-d.bg-card-d { font-size: 17px; margin: 0; color: var(--bg-muted); }
+.bg-offline.bg-offline { font-size: 18px; font-weight: 600; margin-top: .8rem; }
+
+/* ---------- simulate (B4) */
+.bg-howto.bg-howto { font-size: 18px; margin: .6rem 0; padding: .5rem .9rem; border-left: 5px solid var(--bg-sim); }
+
+/* ---------- content + behavior (B5) */
+.bg-grid2 { display: grid; grid-template-columns: 1fr 3fr 3fr; gap: 8px; }
+.bg-colh.bg-colh { font-weight: 700; font-size: 17px; margin: 0; }
+.bg-cell { border: 1px solid var(--bg-rule); padding: .7rem .9rem; margin-bottom: .6rem; background: var(--bg-surface); }
+.bg-cell-t.bg-cell-t { font-size: 19px; font-weight: 700; margin: 0; }
+.bg-cell-n.bg-cell-n { font-size: 16px; color: var(--bg-muted); margin: .1rem 0 .4rem 0; }
+.bg-views.bg-views { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; margin: 0; }
+.bg-views dt { font-size: 15px; color: var(--bg-muted); }
+.bg-views dd { margin: 0; font-size: 17px; }
+.bg-mini { font-weight: 700; color: var(--bg-risk); }
+.bg-rule.bg-rule { font-size: 18px; margin: .6rem 0 .2rem 0; }
+
+/* ---------- guided demo (B1) and startup check (B8) */
+.bg-stepbar { border: 2px solid var(--bg-accent); padding: .5rem .9rem; margin: .2rem 0 .4rem 0; }
+.bg-step-n.bg-step-n { font-size: 20px; font-weight: 700; margin: 0; }
+.bg-step-a.bg-step-a { font-size: 18px; margin: .2rem 0 0 0; }
+.bg-ready.bg-ready { color: #2F6B3F; font-weight: 700; margin: .3rem 0 0 0; }

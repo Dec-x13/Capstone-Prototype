@@ -1,0 +1,34 @@
+{
+ "participants": [
+  {
+   "name": "Marga Halimbawa"
+  },
+  {
+   "name": "Felix Kaibigan"
+  },
+  {
+   "name": "Dina Donado"
+  }
+ ],
+ "messages": [
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772415180000,
+   "content": "G ako"
+  },
+  {
+   "sender_name": "Dina Donado",
+   "timestamp_ms": 1772415060000,
+   "content": "Ako! Kasama si Felix"
+  },
+  {
+   "sender_name": "Marga Halimbawa",
+   "timestamp_ms": 1772415000000,
+   "content": "Sino sasama sa Sabado?"
+  }
+ ],
+ "title": "Barkada Sabado",
+ "is_still_participant": true,
+ "thread_path": "inbox/barkadasabado_1001",
+ "magic_words": []
+}
