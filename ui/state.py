@@ -11,6 +11,8 @@ from core.pipeline import WindowResult, evaluate
 from core.windows import valid_window_starts
 
 ss = st.session_state
+CHAT_FILTERS = ["All chats", "One-to-one only", "Group only"]
+_FILTER_TYPE = {"One-to-one only": "one-to-one", "Group only": "group"}
 
 
 def init() -> None:
@@ -22,6 +24,7 @@ def init() -> None:
     ss.setdefault("n", cfg("windows", "n_default"))
     ss.setdefault("ctx", True)
     ss.setdefault("presenter", False)
+    ss.setdefault("chat_filter", CHAT_FILTERS[0])
 
 
 def reset() -> None:
@@ -43,6 +46,8 @@ def load_user(slot: str, path: str, owner: str, synthetic: bool) -> None:
         raise LookupError(owner)
     ss[f"{slot}_df"] = res.df                  # text: memory only
     ss[f"{slot}_prep"] = prepare_messages(res.df)
+    for t in _FILTER_TYPE.values():
+        ss.pop(f"{slot}_prep_{t}", None)
     ss[f"{slot}_summary"] = res.summary()
     ss[f"{slot}_synthetic"] = synthetic
     ss["results"] = {}
@@ -51,7 +56,16 @@ def load_user(slot: str, path: str, owner: str, synthetic: bool) -> None:
 
 
 def prep(slot: str) -> Prepared | None:
-    return ss.get(f"{slot}_prep")
+    """The slot's timeline. User A's is narrowed to one kind of chat when the sidebar filter says so."""
+    base = ss.get(f"{slot}_prep")
+    ttype = _FILTER_TYPE.get(ss.get("chat_filter", CHAT_FILTERS[0]))
+    if slot != "A" or base is None or ttype is None:
+        return base
+    key = f"A_prep_{ttype}"
+    if key not in ss:
+        idx = [i for i, t in enumerate(base.table["thread_type"]) if t == ttype]
+        ss[key] = base.take(idx)
+    return ss[key]
 
 
 def window_starts() -> list[int]:
@@ -70,7 +84,7 @@ def selected_start() -> int | None:
 
 def cached_eval(start: int) -> WindowResult:
     k, n, ctx = settings()
-    key = (start, k, n, ctx)
+    key = (start, k, n, ctx, ss.get("chat_filter"))
     if key not in ss["results"]:
         ss["results"][key] = evaluate(prep("A"), start, k, n, use_context=ctx)
     return ss["results"][key]

@@ -8,7 +8,7 @@ import streamlit as st
 from core.explain import fmt_hour
 from core.features import LAUGH_STYLES
 from ui.components import active_span, bubble_phrase, empty, facts, md
-from ui.state import cached_eval, prep, selected_start, settings
+from ui.state import cached_eval, prep, selected_start, settings, ss
 from ui.theme import LANG_COLORS, colors, show
 
 
@@ -37,6 +37,11 @@ def render() -> None:
     lines = [f"Mostly active {active_span(bm['hour'])}", bubble_phrase(bm["n_words"]),
              f"Mostly {res.baseline_mix}", laugh_line, f"Messages {len(b.recipients)} recipients (coded)"]
     md('<p class="bg-summary-line">' + " · ".join(lines) + "</p>")
+    one = float((bm["thread_type"] == "one-to-one").mean())
+    days = (bm["ts"].iloc[-1] - bm["ts"].iloc[0]).total_seconds() / 86400
+    facts([("Chats in this baseline", f"{one:.0%} one-to-one · {1 - one:.0%} group"),
+           ("Time covered", f"{days:.1f} days" if days >= 1 else f"{days * 24:.1f} hours"),
+           ("Chats used", ss.get("chat_filter", "All chats"))])
 
     left, right = st.columns(2, gap="large")
     with left:

@@ -83,8 +83,12 @@ def risk_card(res: WindowResult, simulated: bool = False, compact: bool = False)
                   f'title="{esc(GROUP_LABELS[g])}: {"changed" if g in dev.groups_changed else "usual"}">'
                   f'{esc(GROUP_LABELS[g])}</span>' for g in GROUPS)
     ref = dev.reference
-    ref_line = (f"Compared with {ref.rows.sum()} baseline windows sent to the same recipient (context-matched)"
-                if ref.context_matched else f"Compared with the whole baseline ({ref.rows.sum()} windows)")
+    if ref.match_kind == "chat type":
+        ref_line = f"Compared with {ref.rows.sum()} baseline windows of the same kind of chat (context-matched)"
+    elif ref.context_matched:
+        ref_line = f"Compared with {ref.rows.sum()} baseline windows sent to the same recipient (context-matched)"
+    else:
+        ref_line = f"Compared with the whole baseline ({ref.rows.sum()} windows)"
     sim = f'{badge("Simulated", "sim")}<br>' if simulated else ""
     small = " · small baseline: read the fallback score too" if sc.small_baseline else ""
     md(f'''

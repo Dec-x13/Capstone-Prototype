@@ -12,7 +12,9 @@
   windows; the later windows (sharing no message with them) are held out to set the cutoffs.
 * Summary scores: mean |z| over topic-independent habits and over length-based features.
 * Context-matched baseline: if >= context_min_windows baseline windows share the evaluated window's
-  main recipient, mean/std come from those windows only; otherwise from the whole baseline.
+  main recipient, mean/std come from those windows only. Otherwise, if the baseline mixes one-to-one and group
+  chats and >= context_min_windows windows share the window's chat type, those windows are used. Otherwise the
+  whole baseline.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ class Reference:
     std: pd.Series
     label: str              # shown in the UI
     context_matched: bool
+    match_kind: str = ""    # "recipient", "chat type" or "" (whole baseline)
 
 
 @dataclass
@@ -93,25 +96,32 @@ def calibration_masks(n_windows: int, k: int) -> tuple[np.ndarray, np.ndarray, b
     return train, hold, True
 
 
-def choose_reference(baseline: Baseline, recipient: str | None, within: np.ndarray | None = None) -> Reference:
+def choose_reference(baseline: Baseline, recipient: str | None, within: np.ndarray | None = None,
+                     chat_type: str | None = None) -> Reference:
     """Reference windows for z-scores, taken from `within` (the training windows; default: all)."""
     min_w = cfg("deviation", "context_min_windows")
     floor = cfg("deviation", "std_floor")
     mains = np.array(baseline.window_main_recipient)
     mask = np.ones(len(mains), dtype=bool) if within is None else within.copy()
     label = f"Whole baseline ({int(mask.sum())} windows)"
-    matched = False
+    matched, kind = False, ""
     if recipient is not None:
         same = (mains == recipient) & mask
         if same.sum() >= min_w:
-            mask, matched = same, True
+            mask, matched, kind = same, True, "recipient"
             label = f"Context-matched: {int(same.sum())} baseline windows to {recipient}"
         else:
-            label += f" — only {int(same.sum())} windows to {recipient}, need {min_w} for context matching"
+            types = np.array(baseline.window_main_type) if baseline.window_main_type else None
+            same_t = (types == chat_type) & mask if (types is not None and chat_type) else None
+            if same_t is not None and min_w <= same_t.sum() < mask.sum():
+                mask, matched, kind = same_t, True, "chat type"
+                label = f"Context-matched: {int(same_t.sum())} baseline windows of {chat_type} chats"
+            else:
+                label += f" — only {int(same.sum())} windows to {recipient}, need {min_w} for context matching"
     ref = baseline.windows[mask]
     mean = ref.mean(skipna=True)
     std = ref.std(ddof=0, skipna=True).fillna(0.0).clip(lower=floor)
-    return Reference(mask, mean, std, label, matched)
+    return Reference(mask, mean, std, label, matched, kind)
 
 
 def zscores(values: dict[str, float], ref: Reference) -> dict[str, float]:
@@ -142,7 +152,8 @@ def deviation_for_window(win: Prepared, baseline: Baseline, use_context: bool = 
                          within: np.ndarray | None = None, cutoffs: dict[str, float] | None = None) -> Deviation:
     values = window_features(win, baseline.hour_prob, baseline.recipients, baseline.ngram_profile)
     recipient = main_recipient(win.table["recipient_code"].tolist()) if use_context else None
-    ref = choose_reference(baseline, recipient, within)
+    chat_type = main_recipient(win.table["thread_type"].tolist()) if use_context else None
+    ref = choose_reference(baseline, recipient, within, chat_type)
     return summarize(values, zscores(values, ref), ref, cutoffs)
 
 

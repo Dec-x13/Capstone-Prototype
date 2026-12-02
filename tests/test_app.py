@@ -183,3 +183,15 @@ def test_word_lists_page_lists_unknown_words():
     assert "Grow the word lists" in t and "Not in any list" in t
     assert any("may be shared on GitHub" in w.value for w in app.warning)
     assert len(app.get("arrow_data_frame")) + len(app.get("data_editor")) >= 1 or "No unknown words" in t
+
+
+def test_baseline_shows_chat_mix_and_filter():
+    at = new_app()
+    click(at, key="A_load")
+    goto(at, "Your baseline")
+    t = text(at)
+    assert "Chats in this baseline" in t and "one-to-one" in t and "Time covered" in t
+    at.radio(key="chat_filter_w").set_value("Group only")
+    at.run()
+    assert not at.exception
+    assert "100% group" in text(at) or "Load user A" in text(at) or "too few messages" in text(at)

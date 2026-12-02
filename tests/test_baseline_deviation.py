@@ -92,3 +92,19 @@ def test_own_window_vs_other_user_window(prep_a, prep_b):
     other = deviation_for_window(t, b, use_context=False)
     assert other.habits_score > own.habits_score
     assert other.agreement >= own.agreement
+
+
+def test_context_match_falls_back_to_chat_type(prep_a):
+    """A4: with too few windows to the recipient, a mixed baseline is matched on the window's chat type."""
+    from core.baseline import build_baseline
+    from core.deviation import choose_reference
+    from core.windows import make_split
+    b = build_baseline(prep_a, make_split(len(prep_a), 200, 5, 100))
+    types = set(b.window_main_type)
+    assert types == {"one-to-one", "group"}
+    ref = choose_reference(b, "no-such-recipient", chat_type="group")
+    n_group = sum(t == "group" for t in b.window_main_type)
+    if n_group >= 10:
+        assert ref.match_kind == "chat type" and ref.rows.sum() == n_group
+    whole = choose_reference(b, "no-such-recipient", chat_type=None)
+    assert whole.match_kind == "" and not whole.context_matched

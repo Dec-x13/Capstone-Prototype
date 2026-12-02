@@ -36,6 +36,7 @@ class Baseline:
     windows: pd.DataFrame                       # one row per baseline window, columns = FEATURE_NAMES
     window_main_recipient: list[str]
     messages: pd.DataFrame = field(repr=False)  # derived per-message numbers for charts (no text)
+    window_main_type: list[str] = field(default_factory=list)  # "one-to-one" or "group", per baseline window
 
     @property
     def n_windows(self) -> int:
@@ -48,7 +49,7 @@ def build_baseline(prep: Prepared, split: Split) -> Baseline:
     rec_counts = Counter(base.table["recipient_code"])
     profile = sum_ngrams(base.ngrams)
 
-    rows, mains = [], []
+    rows, mains, types = [], [], []
     offset = split.start - split.n
     for s in split.baseline_window_starts:
         idx = range(s - offset, s - offset + split.k)
@@ -60,5 +61,6 @@ def build_baseline(prep: Prepared, split: Split) -> Baseline:
         loo_profile = +loo_profile  # drop zero/negative counts
         rows.append(window_features(win, hour_prob, known, loo_profile))
         mains.append(main_recipient(win.table["recipient_code"].tolist()))
+        types.append(main_recipient(win.table["thread_type"].tolist()))
     windows = pd.DataFrame(rows, columns=FEATURE_NAMES)
-    return Baseline(split, hour_prob, set(rec_counts), profile, windows, mains, base.table)
+    return Baseline(split, hour_prob, set(rec_counts), profile, windows, mains, base.table, types)

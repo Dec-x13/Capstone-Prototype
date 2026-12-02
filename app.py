@@ -12,7 +12,7 @@ import streamlit as st
 from core.config import cfg
 from ui import page_about, page_baseline, page_check, page_load, page_simulate, page_words
 from ui.components import CUTOFF_NOTE, PAGES, SYNTH_LABEL, badge, header, md, pipeline_strip
-from ui.state import any_synthetic, init, reset, ss
+from ui.state import CHAT_FILTERS, any_synthetic, init, reset, ss
 from ui.theme import inject
 
 st.set_page_config(page_title="BehaviorGuard", page_icon=":material/shield:", layout="wide",
@@ -30,11 +30,14 @@ with st.sidebar:
         ss["k"] = st.select_slider("Window size k (messages)", options=cfg("windows", "k_options"), value=ss["k"])
         ss["n"] = st.select_slider("Baseline size N (messages)", options=cfg("windows", "n_options"), value=ss["n"])
         ss["ctx"] = st.toggle("Context-matched baseline when possible", value=ss["ctx"],
-                              help=f"Compare only with baseline windows to the same recipient when there are at "
-                                   f"least {cfg('deviation', 'context_min_windows')} of them.")
+                              help=f"Compare only with baseline windows to the same recipient (or the same kind of "
+                                   f"chat) when there are at least {cfg('deviation', 'context_min_windows')} of them.")
+        ss["chat_filter"] = st.radio("Chats used for user A", CHAT_FILTERS, key="chat_filter_w",
+                                     index=CHAT_FILTERS.index(ss["chat_filter"]),
+                                     help="Build the baseline and windows from all chats, or one kind only.")
     else:
         st.markdown(f"Window **k = {ss['k']}** · baseline **N = {ss['n']}** · context matching "
-                    f"**{'on' if ss['ctx'] else 'off'}**")
+                    f"**{'on' if ss['ctx'] else 'off'}** · {ss['chat_filter'].lower()}")
     if any_synthetic():
         md(badge(SYNTH_LABEL, "synth"))
     st.button("Reset", on_click=reset, use_container_width=True, help="Clear all loaded data and start over.")
