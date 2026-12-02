@@ -112,9 +112,16 @@ All working values live in `config.toml`.
 - **Detector input:** this is `[scorer].detector_input`. The default `group_max` gives the Isolation Forest the
   largest |z| in each of the six groups. The full 24 z-scores (`features`) hid large deviations on the synthetic sample.
   Isolation Forest picks split features at random and cannot split on features that never vary in the baseline.
-- **Risk level:** this is the percentile of the window's detector score among the owner's own baseline windows. Above
+- **Calibration on held-out windows (`[calibration]`):** the baseline windows are split by time. The detector and the
+  z-score reference use the earlier 60%; the latest 40% are held out, with the k − 1 windows in between dropped so the
+  two sets share no message. The held-out windows set both cutoffs below. A baseline too small for this falls back to
+  calibrating on the training windows.
+- **Changed group:** a group counts as changed when its largest |z| passes that group's cutoff: the |z| exceeded by 5%
+  of the held-out windows, never below 2.0. The agreement score counts these groups.
+- **Risk level:** this is the percentile of the window's detector score among the held-out windows' scores. Above
   the 99th percentile with agreement ≥ 2 is High, above the 95th is Medium, and anything else is Low. The max-|z|
-  fallback is always shown beside the result.
+  fallback is always shown beside the result. `tools/natural_variation.py` reports how often the owner's own windows
+  are flagged, as an internal check.
 - **Bursts, messages per hour:** bubbles per burst is computed inside the window. Messages per hour floors the span
   at 1 minute. Timing features are undefined for k = 1 and are skipped.
 - **Takeover simulation:** this picks 2–6 recipients (capped at k), with gaps of 5–90 s at a random hour. B's first

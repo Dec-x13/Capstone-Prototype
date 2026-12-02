@@ -102,9 +102,7 @@ def phrase(feature: str, dev: Deviation, win: Prepared, baseline: Baseline) -> s
 
 
 def explain(dev: Deviation, win: Prepared, baseline: Baseline, max_reasons: int = 5) -> list[str]:
-    thr = cfg("deviation", "z_threshold")
-    ranked = sorted((f for f in FEATURES if not math.isnan(dev.z[f]) and abs(dev.z[f]) > thr),
-                    key=lambda f: -abs(dev.z[f]))
+    ranked = sorted((f for f in FEATURES if dev.feature_changed(f)), key=lambda f: -abs(dev.z[f]))
     reasons: list[str] = []
 
     # dominant language mix, if it changed
@@ -133,16 +131,15 @@ def explain(dev: Deviation, win: Prepared, baseline: Baseline, max_reasons: int 
         groups = ", ".join(GROUP_LABELS[g] for g in dev.groups_changed)
         reasons.append(f"{dev.agreement} of 6 behavior groups changed{inc} ({groups})")
     else:
-        reasons.append(f"0 of 6 behavior groups changed beyond the working threshold (|z| > {thr:g})")
+        reasons.append("0 of 6 behavior groups changed beyond their calibrated cutoffs")
 
     reasons.append(habits_vs_length(dev))
     return reasons
 
 
 def habits_vs_length(dev: Deviation) -> str:
-    thr = cfg("deviation", "z_threshold")
-    habit_changed = any(abs(dev.z[f]) > thr for f in TOPIC_INDEPENDENT if not math.isnan(dev.z[f]))
-    length_changed = any(abs(dev.z[f]) > thr for f in LENGTH_BASED if not math.isnan(dev.z[f]))
+    habit_changed = any(dev.feature_changed(f) for f in TOPIC_INDEPENDENT)
+    length_changed = any(dev.feature_changed(f) for f in LENGTH_BASED)
     if habit_changed:
         extra = " as well as message length" if length_changed else ""
         return f"The change includes topic-independent habits (how the user writes){extra}."

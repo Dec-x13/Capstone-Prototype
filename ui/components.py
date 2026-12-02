@@ -107,26 +107,28 @@ def risk_card(res: WindowResult, simulated: bool = False, compact: bool = False)
 
 def reasons(res: WindowResult) -> None:
     """Feature-level reasons. The agreement and habits-vs-length lines (last two) are on the card."""
-    items = res.reasons[:-2] or ["No single feature moved beyond the working threshold (|z| > 2)."]
+    items = res.reasons[:-2] or ["No single feature moved beyond its group's cutoff."]
     md('<ul class="bg-reasons">' + "".join(f"<li>{esc(r)}</li>" for r in items) + "</ul>")
 
 
 def group_chart(res: WindowResult) -> go.Figure:
-    scores = res.deviation.group_scores()
-    thr = cfg("deviation", "z_threshold")
+    dev = res.deviation
+    scores = dev.group_scores()
     c = colors()
     vals = [scores[g] for g in GROUPS]
-    changed = [v > thr for v in vals]
+    cuts = [dev.cutoff(g) for g in GROUPS]
+    changed = [v > t for v, t in zip(vals, cuts)]
     fig = go.Figure(go.Bar(
         x=vals, y=[GROUP_LABELS[g] for g in GROUPS], orientation="h",
         marker=dict(color=[RISK_COLORS[res.level] if ch else c["bar2"] for ch in changed],
                     pattern=dict(shape=["/" if ch else "" for ch in changed], fgcolor="#ffffff", solidity=0.15)),
         text=[f"{v:.1f}" for v in vals], textposition="outside", cliponaxis=False,
         hovertemplate="%{y}: largest |z| %{x:.2f}<extra></extra>"))
-    fig.add_vline(x=thr, line_dash="dash", line_width=2, line_color=c["text"],
-                  annotation_text=f"|z| = {thr:g}", annotation_position="top")
+    fig.add_trace(go.Scatter(x=cuts, y=[GROUP_LABELS[g] for g in GROUPS], mode="markers", name="cutoff",
+                             marker=dict(symbol="line-ns", size=26, line=dict(width=3, color=c["text"])),
+                             hovertemplate="%{y}: cutoff |z| %{x:.2f}<extra></extra>"))
     fig.update_layout(title="Deviation by behavior group", height=340,
-                      xaxis=dict(title="largest |z| in the group", rangemode="tozero"),
+                      xaxis=dict(title="largest |z| in the group (tick = that group's cutoff)", rangemode="tozero"),
                       yaxis=dict(autorange="reversed"))
     return fig
 
