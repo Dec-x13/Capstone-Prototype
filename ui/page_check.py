@@ -8,7 +8,7 @@ from core.anonymize import mask
 from core.features import FEATURES, GROUP_LABELS, Prepared, prepare_messages
 from core.pipeline import WindowResult, evaluate
 from ui.components import empty, group_chart, reasons, risk_card, timeline_chart
-from ui.state import cached_eval, prep, settings, ss, window_starts
+from ui.state import cached_eval, prep, settings, ss, window_starts, window_text
 from ui.theme import show
 
 
@@ -64,7 +64,7 @@ def render(presenter: bool) -> None:
     st.markdown(f"**Window {no} of {len(starts)}** · {t.iloc[0]:%b %d, %Y %H:%M} to {t.iloc[-1]:%H:%M} · "
                 f"{len(t)} messages · mostly {res.window_mix}")
     result_block(res, "check", presenter=presenter)
-    masked_preview(ss["A_df"].iloc[start:start + k])
+    masked_preview(window_text(start, k))
 
 
 def paste(p: Prepared) -> None:

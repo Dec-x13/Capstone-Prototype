@@ -138,13 +138,26 @@ def group_chart(res: WindowResult) -> go.Figure:
 
 
 # ----------------------------------------------------------------------------- timeline
+TIMELINE_MAX_POINTS = 2000
+
+
+def timeline_points(n_total: int, baseline: range, window: range, latest: int = TIMELINE_MAX_POINTS) -> np.ndarray:
+    """Message positions to plot: the latest `latest` messages plus the selected window and its baseline."""
+    keep = np.zeros(n_total, dtype=bool)
+    keep[max(0, n_total - latest):] = True
+    keep[baseline.start:baseline.stop] = True
+    keep[window.start:window.stop] = True
+    return np.flatnonzero(keep)
+
+
 def timeline_chart(table: pd.DataFrame, baseline: range, window: range) -> go.Figure:
     c = colors()
-    ts = table["ts"]
-    y = table["hour"] + ts.dt.minute / 60
-    idx = np.arange(len(table))
-    in_b = (idx >= baseline.start) & (idx < baseline.stop)
-    in_w = (idx >= window.start) & (idx < window.stop)
+    pts = timeline_points(len(table), baseline, window)
+    sub = table.iloc[pts]
+    ts = sub["ts"].reset_index(drop=True)
+    y = (sub["hour"] + sub["ts"].dt.minute / 60).reset_index(drop=True)
+    in_b = (pts >= baseline.start) & (pts < baseline.stop)
+    in_w = (pts >= window.start) & (pts < window.stop)
     other = ~(in_b | in_w)
     fig = go.Figure()
     fig.add_trace(go.Scattergl(x=ts[other], y=y[other], mode="markers", name="Other messages",
@@ -159,8 +172,14 @@ def timeline_chart(table: pd.DataFrame, baseline: range, window: range) -> go.Fi
                                hovertemplate="window · %{x|%b %d %H:%M}<extra></extra>"))
     if len(ts[in_b]):
         fig.add_vrect(x0=ts[in_b].min(), x1=ts[in_w].max(), fillcolor=c["accent"], opacity=0.07, line_width=0)
-    fig.update_layout(title="Your sent messages over time (dots only, no text)", height=300, showlegend=True,
-                      legend=dict(orientation="h", y=-0.25, x=0),
+    shown = "" if len(pts) == len(table) else f" · latest {TIMELINE_MAX_POINTS:,} of {len(table):,} plus the window"
+    fig.update_layout(title=f"Your sent messages over time (dots only, no text){shown}", height=320, showlegend=True,
+                      legend=dict(orientation="h", y=-0.3, x=0),
+                      xaxis=dict(rangeselector=dict(buttons=[
+                          dict(count=1, label="1 day", step="day", stepmode="backward"),
+                          dict(count=7, label="1 week", step="day", stepmode="backward"),
+                          dict(count=1, label="1 month", step="month", stepmode="backward"),
+                          dict(step="all", label="All shown")], x=0, y=1.02)),
                       yaxis=dict(title="hour of day", range=[24, 0], tickvals=[0, 6, 12, 18, 24],
                                  ticktext=["12 AM", "6 AM", "12 PM", "6 PM", "12 AM"]))
     return fig

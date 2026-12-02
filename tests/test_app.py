@@ -195,3 +195,19 @@ def test_baseline_shows_chat_mix_and_filter():
     at.run()
     assert not at.exception
     assert "100% group" in text(at) or "Load user A" in text(at) or "too few messages" in text(at)
+
+
+def test_timeline_plots_at_most_latest_points_plus_window():
+    from ui.components import TIMELINE_MAX_POINTS, timeline_points
+    pts = timeline_points(173_000, range(100, 200), range(200, 205))
+    assert len(pts) == TIMELINE_MAX_POINTS + 105
+    assert pts[-1] == 172_999 and 200 in pts and 100 in pts
+    assert len(timeline_points(500, range(0, 100), range(100, 105))) == 500
+
+
+def test_window_picker_defaults_to_latest():
+    at = new_app()
+    click(at, key="A_load")
+    goto(at, "Check a window")
+    s = at.slider(key="win_idx")
+    assert s.value == s.max

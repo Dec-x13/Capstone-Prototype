@@ -68,6 +68,16 @@ def prep(slot: str) -> Prepared | None:
     return ss[key]
 
 
+def window_text(start: int, k: int):
+    """User A's own messages for timeline positions start .. start+k-1 (memory only; mask before showing)."""
+    ttype = _FILTER_TYPE.get(ss.get("chat_filter", CHAT_FILTERS[0]))
+    df = ss["A_df"]
+    if ttype is None:
+        return df.iloc[start:start + k]
+    rows = df.index[df["thread_type"] == ttype]
+    return df.loc[rows[start:start + k]]
+
+
 def window_starts() -> list[int]:
     p = prep("A")
     k, n, _ = settings()
