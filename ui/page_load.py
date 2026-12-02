@@ -13,7 +13,7 @@ from ui.state import load_user, ss
 PANELS = {
     "A": ("User A · account owner", "user_a",
           "The person whose own messages form the baseline."),
-    "B": ("User B · only for the takeover simulation", "user_b",
+    "B": ("User B · only for the different-writer demo", "user_b",
           "Their writing is inserted into user A's timeline on the Simulate page."),
 }
 

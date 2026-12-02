@@ -56,7 +56,7 @@ elif page == "Your baseline":
     page_baseline.render()
 elif page == "Check a window":
     page_check.render(presenter)
-elif page == "Simulate a takeover":
+elif page == "Simulate":
     page_simulate.render(presenter)
 elif page == "Word lists":
     page_words.render()

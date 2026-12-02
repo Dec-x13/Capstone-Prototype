@@ -1,4 +1,4 @@
-"""Page 4: Simulate a takeover (manuscript Section 4.1.3). Everything here is labelled Simulated."""
+"""Simulate page: Different writer (demo). Everything here is labelled Simulated. Not a reported takeover."""
 from __future__ import annotations
 
 import streamlit as st
@@ -9,10 +9,17 @@ from ui.components import badge, empty, md
 from ui.page_check import result_block
 from ui.state import prep, settings, ss, window_starts
 
+def _sim(key):
+    from core.config import cfg
+    return cfg("simulation", key)
+
+
 CONDITIONS = {
     "normal": ("Normal timing", "Uses user A's own times and recipients, so only the writing can differ."),
     "takeover": ("Takeover timing",
-                 "Near-identical messages to 2 to 6 people, 5 to 90 seconds apart, at a random hour."),
+                 f"Near-identical messages to {_sim('takeover_min_recipients')} to {_sim('takeover_max_recipients')} "
+                 f"people, {_sim('takeover_min_gap_seconds')} to {_sim('takeover_max_gap_seconds')} seconds apart, "
+                 "at a random hour. Provisional values (Section 4.1.3)."),
 }
 
 

@@ -61,7 +61,7 @@ def test_header_pipeline_and_disclaimer():
 
 
 @pytest.mark.parametrize("page,stage", [("Your baseline", "Baseline builder"), ("Check a window", "Deviation scorer"),
-                                        ("Simulate a takeover", "Explanation generator"), ("About", "Interface")])
+                                        ("Simulate", "Explanation generator"), ("About", "Interface")])
 def test_pipeline_highlight_follows_page(page, stage):
     at = new_app()
     goto(at, page)
@@ -70,7 +70,7 @@ def test_pipeline_highlight_follows_page(page, stage):
 
 @pytest.mark.parametrize("page,hint", [("Your baseline", "Load user A's data"),
                                        ("Check a window", "Load user A's data"),
-                                       ("Simulate a takeover", "Load user A and user B")])
+                                       ("Simulate", "Load user A and user B")])
 def test_empty_states_say_what_to_do(page, hint):
     at = new_app()
     goto(at, page)
@@ -132,7 +132,7 @@ def test_check_window_card_and_masking(app):
 
 
 def test_simulation_side_by_side_and_run_again(app):
-    goto(app, "Simulate a takeover")
+    goto(app, "Simulate")
     click(app, label="Run simulation")
     t = text(app)
     assert "Your own later messages" in t and "Inserted messages from user B" in t
@@ -155,7 +155,7 @@ def test_about_page(app):
 
 
 def test_wording_has_no_banned_terms(app):
-    for page in ("Load data", "Your baseline", "Check a window", "Simulate a takeover", "About"):
+    for page in ("Load data", "Your baseline", "Check a window", "Simulate", "About"):
         goto(app, page)
         t = text(app).lower()
         for w in BANNED:

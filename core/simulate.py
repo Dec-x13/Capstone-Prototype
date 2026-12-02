@@ -1,11 +1,15 @@
-"""Demo simulation (manuscript Section 4.1.3): insert user B's window into user A's timeline.
+"""Different writer (demo): insert user B's ordinary messages into user A's timeline.
+
+This is a demonstration, not one of the manuscript's scenarios (reported takeover, staged, imitation; Section 4.1.3):
+user B's messages are ordinary messages from another person.
 
 The window of k messages written by B is placed right after A's baseline (position `at`), under:
 
 * normal timing   - the inserted messages copy A's own timestamps and recipients at that position,
                     so only writing, bubbles and language can differ;
 * takeover timing - several similar messages go to different recipients within a short time:
-                    2-6 recipients (random), gaps of 5-90 seconds (random), at a random hour.
+                    recipients, gaps and hour drawn at random within config [simulation] (provisional values,
+                    to be replaced by the gaps of the donated reported-takeover messages).
                     B's first message is sent to each recipient (near-identical text); any remaining
                     slots are filled with B's next messages, still cycling through those recipients.
 
@@ -19,6 +23,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from .config import cfg
 from .features import Prepared
 from .pipeline import WindowResult, evaluate
 
@@ -37,9 +42,10 @@ class SimulationInfo:
 
     def describe(self) -> str:
         if self.condition == "normal":
-            return (f"SIMULATED · normal timing · {self.k} of user B's messages placed at A's position {self.at}, "
+            return (f"SIMULATED · Different writer (demo) · normal timing · {self.k} of user B's messages placed at "
+                    f"A's position {self.at}, "
                     "with A's own timestamps and recipients")
-        return (f"SIMULATED · takeover timing · {self.n_recipients} recipients · gaps "
+        return (f"SIMULATED · Different writer (demo) · takeover timing · {self.n_recipients} recipients · gaps "
                 f"{min(self.gaps_s)}-{max(self.gaps_s)} s · starting around {self.hour:02d}:00")
 
 
@@ -63,7 +69,9 @@ def build_simulated_timeline(owner: Prepared, other: Prepared, at: int, b_start:
         return Prepared.concat([head, win]), info
 
     # takeover timing
-    n_rec = min(rng.randint(2, 6), k) if k > 1 else 1
+    lo, hi = cfg("simulation", "takeover_min_recipients"), cfg("simulation", "takeover_max_recipients")
+    g_lo, g_hi = cfg("simulation", "takeover_min_gap_seconds"), cfg("simulation", "takeover_max_gap_seconds")
+    n_rec = min(rng.randint(lo, hi), k) if k > 1 else 1
     pool = list(dict.fromkeys(owner.table["recipient_code"]))
     rng.shuffle(pool)
     recipients = pool[:n_rec]
@@ -74,7 +82,7 @@ def build_simulated_timeline(owner: Prepared, other: Prepared, at: int, b_start:
     hour = rng.randint(0, 23)
     last = head.table["ts"].iloc[-1]
     t0 = (last + pd.Timedelta(days=1)).normalize() + pd.Timedelta(hours=hour, minutes=rng.randint(0, 50))
-    gaps = [rng.randint(5, 90) for _ in range(k - 1)]
+    gaps = [rng.randint(g_lo, g_hi) for _ in range(k - 1)]
     stamps = [t0]
     for g in gaps:
         stamps.append(stamps[-1] + pd.Timedelta(seconds=g))

@@ -13,7 +13,7 @@
 - Turn off Wi-Fi to show that the demo runs offline. This is optional but a strong point to make.
 - Keep a second terminal open in the project folder for step 6.
 
-The page buttons under the title are **Load data · Your baseline · Check a window · Simulate a takeover · About**.
+The page buttons under the title are **Load data · Your baseline · Check a window · Simulate · About**.
 The strip below them shows the seven pipeline stages of Table 4.5, with the stages of the current page highlighted.
 
 ---

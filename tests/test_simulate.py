@@ -58,3 +58,14 @@ def test_bad_arguments(prep_a, prep_b):
         build_simulated_timeline(prep_a, prep_b, 200, 50, 5, "other")
     with pytest.raises(ValueError):
         build_simulated_timeline(prep_a, prep_b, len(prep_a) - 2, 50, 5, "normal")
+
+
+def test_takeover_timing_comes_from_config(prep_a, prep_b, monkeypatch):
+    import core.simulate as sim
+    from core.config import cfg as real_cfg
+    vals = {"takeover_min_recipients": 3, "takeover_max_recipients": 3,
+            "takeover_min_gap_seconds": 40, "takeover_max_gap_seconds": 40}
+    monkeypatch.setattr(sim, "cfg", lambda sec, key: vals[key] if sec == "simulation" else real_cfg(sec, key))
+    _, info = sim.build_simulated_timeline(prep_a, prep_b, 200, 0, 5, "takeover", seed=1)
+    assert info.n_recipients == 3 and set(info.gaps_s) == {40}
+    assert "Different writer (demo)" in info.describe()
