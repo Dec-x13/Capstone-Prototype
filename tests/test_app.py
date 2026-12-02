@@ -293,3 +293,15 @@ def test_action_line_only_for_medium_or_high():
     from ui.components import ACTION, LEVEL_SHAPE
     assert "hacked" not in ACTION.lower()
     assert len(set(LEVEL_SHAPE.values())) == 3
+
+
+def test_content_behavior_page():
+    at = new_app(page="Content + behavior")
+    t = text(at)
+    assert SYNTH in t and "Why not just look for scam words?" in t
+    for cell in ("Normal", "Owner really asking for money", "Takeover without scam words", "Both agree"):
+        assert cell in t
+    raw = " ".join(m.value for m in at.markdown)
+    assert raw.count("<dt>Content only</dt>") == 4 and raw.count("<dt>Behavior only</dt>") == 4
+    assert "Prototype rule. The study trains and compares the three approaches in Experiment 1 (Section 4.4)." in t
+    assert "Send back ko lang" not in t and "09181234567" not in t  # indicators only, never the text

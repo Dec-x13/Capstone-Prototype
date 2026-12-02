@@ -1,0 +1,39 @@
+# Content indicators (manuscript Table 4.3), PROTOTYPE RULES: keywords and regular expressions, not trained models.
+# Bikol, Tagalog and English. Matching is case-insensitive on whole words (phrases may contain spaces).
+# The app shows WHICH indicator fired, never the matched text. Seeds only: the team reviews and extends them.
+
+[financial_request]
+label = "Financial request"
+keywords = ["gcash", "maya", "paymaya", "padala", "pa-send", "pasend", "send money", "pautang", "utang", "pahiram",
+            "hiram", "loan", "borrow", "lend", "pera", "kwarta", "load", "pa-load", "pang load", "send back",
+            "ibabalik ko", "babayaran ko", "bayad", "transfer"]
+patterns = ['\b(?:php|p|₱)\s?\d{2,6}\b', '\b\d{3,6}\s?(?:pesos|php)\b']
+
+[urgency]
+label = "Urgency"
+keywords = ["emergency", "urgent", "asap", "ngayon na", "ngunyan", "dali", "bilis", "madali", "please lang",
+            "kailangan na", "kailangan ko na", "now na", "right now", "agad", "tulong"]
+patterns = []
+
+[otp_credential]
+label = "OTP or credential request"
+keywords = ["otp", "code", "verification code", "pin", "password", "passcode", "6-digit", "6 digit",
+            "i-send mo yung code", "pasend ng code", "login"]
+patterns = ['\b\d{6}\b']
+
+[link]
+label = "Link"
+keywords = []
+patterns = ['https?://\S+', '\bwww\.\S+', '\b\S+\.(?:com|ph|ly|me|io|net|xyz)\b']
+
+[new_payment_account]
+label = "New payment account"
+keywords = ["ibang number", "other number", "new number", "bagong number", "dito mo na lang", "sa number na to",
+            "account na to", "this account", "ibang account"]
+patterns = ['\b09\d{9}\b', '\+63\s?\d{10}\b']
+
+[impersonation_cue]
+label = "Impersonation cue"
+keywords = ["bagong account", "new account", "na-lock", "nalock", "locked", "nawala phone", "nawala cellphone",
+            "nasira phone", "ako to", "si ako", "it's me", "its me", "wag mo sabihin", "secret lang", "atin atin lang"]
+patterns = []

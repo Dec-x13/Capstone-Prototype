@@ -10,7 +10,8 @@ from __future__ import annotations
 import streamlit as st
 
 from core.config import cfg
-from ui import page_about, page_baseline, page_check, page_donate, page_home, page_load, page_simulate, page_words
+from ui import (page_about, page_baseline, page_check, page_content, page_donate, page_home, page_load,
+                page_simulate, page_words)
 from ui import glossary
 from ui.components import CUTOFF_NOTE, PAGES, SYNTH_LABEL, badge, header, md, pipeline_strip
 from ui.state import CHAT_FILTERS, any_synthetic, init, reset, ss
@@ -74,6 +75,8 @@ elif page == "Check a window":
     page_check.render(presenter)
 elif page == "Simulate":
     page_simulate.render(presenter)
+elif page == "Content + behavior":
+    page_content.render()
 elif page == "Word lists":
     page_words.render()
 else:
