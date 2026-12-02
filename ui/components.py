@@ -197,9 +197,12 @@ def timeline_chart(table: pd.DataFrame, baseline: range, window: range) -> go.Fi
                                hovertemplate="window · %{x|%b %d %H:%M}<extra></extra>"))
     if len(ts[in_b]):
         fig.add_vrect(x0=ts[in_b].min(), x1=ts[in_w].max(), fillcolor=c["accent"], opacity=0.07, line_width=0)
-    shown = "" if len(pts) == len(table) else f" · latest {TIMELINE_MAX_POINTS:,} of {len(table):,} plus the window"
-    fig.update_layout(title=f"Your sent messages over time (dots only, no text){shown}" + plot_sec("Section 4.2.3"),
-                      height=320, showlegend=True,
+    # The "latest N of M" note goes on its own line so a long count never runs into the range buttons.
+    shown = ("" if len(pts) == len(table) else
+             f"<br><span style='font-size:0.8em'>Showing the latest {TIMELINE_MAX_POINTS:,} of {len(table):,} "
+             "messages, plus the window</span>")
+    fig.update_layout(title=f"Your sent messages over time (dots only, no text){plot_sec('Section 4.2.3')}{shown}",
+                      height=340 if shown else 320, showlegend=True, margin=dict(t=90) if shown else None,
                       legend=dict(orientation="h", y=-0.3, x=0),
                       xaxis=dict(rangeselector=dict(buttons=[
                           dict(count=1, label="1 day", step="day", stepmode="backward"),
