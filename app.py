@@ -10,7 +10,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core.config import cfg
-from ui import page_about, page_baseline, page_check, page_load, page_simulate, page_words
+from ui import page_about, page_baseline, page_check, page_donate, page_load, page_simulate, page_words
 from ui.components import CUTOFF_NOTE, PAGES, SYNTH_LABEL, badge, header, md, pipeline_strip
 from ui.state import CHAT_FILTERS, any_synthetic, init, reset, ss
 from ui.theme import inject
@@ -41,9 +41,18 @@ with st.sidebar:
     if any_synthetic():
         md(badge(SYNTH_LABEL, "synth"))
     st.button("Reset", on_click=reset, use_container_width=True, help="Clear all loaded data and start over.")
+    donate_mode = st.toggle("Donation tool", key="donate_mode",
+                            help="For donors after ethics clearance (Section 4.3.2): share messages from a takeover.")
     st.caption(CUTOFF_NOTE)
 
 inject(presenter)
+
+if donate_mode:
+    header(True)
+    page_donate.render()
+    page_donate.render_second_check()
+    st.caption(CUTOFF_NOTE)
+    st.stop()
 
 # ----------------------------------------------------------------------------- navigation + header
 header(any_synthetic())

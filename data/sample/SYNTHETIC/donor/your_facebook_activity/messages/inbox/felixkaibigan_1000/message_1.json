@@ -1,0 +1,71 @@
+{
+ "participants": [
+  {
+   "name": "Felix Kaibigan"
+  },
+  {
+   "name": "Dina Donado"
+  }
+ ],
+ "messages": [
+  {
+   "sender_name": "Dina Donado",
+   "timestamp_ms": 1772758920000,
+   "content": "Buti na lang hindi ako nag-send!"
+  },
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772758800000,
+   "content": "Dina pasensya, hindi ako yung nag-message kahapon. Na-recover ko na account ko."
+  },
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772672700000,
+   "content": "Wag na tawag, text lang. Bilis please"
+  },
+  {
+   "sender_name": "Dina Donado",
+   "timestamp_ms": 1772672640000,
+   "content": "Ha? Bakit biglaan? Tawagan kita"
+  },
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772672495000,
+   "content": "Ito yung link para mabilis https://bit.ly/pa-send-now"
+  },
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772672440000,
+   "content": "Emergency lang talaga, pa-send 2000 sa 09171234567"
+  },
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772672400000,
+   "content": "Uy, may GCash ka? Send back ko lang mamaya."
+  },
+  {
+   "sender_name": "Dina Donado",
+   "timestamp_ms": 1772413560000,
+   "content": "Salamat Felix!"
+  },
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772413500000,
+   "content": "Sige sige, dala ko yung libro mo"
+  },
+  {
+   "sender_name": "Dina Donado",
+   "timestamp_ms": 1772413380000,
+   "content": "Oo naman, kita tayo sa SM Naga 2pm"
+  },
+  {
+   "sender_name": "Felix Kaibigan",
+   "timestamp_ms": 1772413200000,
+   "content": "Uy Dina, tuloy pa tayo sa Sabado sa Naga?"
+  }
+ ],
+ "title": "Felix Kaibigan",
+ "is_still_participant": true,
+ "thread_path": "inbox/felixkaibigan_1000",
+ "magic_words": []
+}
