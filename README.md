@@ -78,10 +78,13 @@ Real exports belong outside the repository, or in `exports/`, which `.gitignore`
 | Deviation | `core/deviation.py` | z-scores with a std floor, n-gram cosine distance, entropy ΔH, agreement score, topic-independent vs length-based summary scores, and the context-matched baseline. |
 | Scoring | `core/scorer.py` | Pluggable detector (Isolation Forest now; Extended Isolation Forest and One-Class SVM are compared later in the thesis), max-\|z\| fallback, and prototype percentile cutoffs. |
 | Explanation | `core/explain.py` | Neutral plain-language reasons, the agreement line, and a habits-vs-length line. |
-| Demo simulation | `core/simulate.py` | Inserts user B's window into A's timeline under normal or takeover timing (Section 4.1.3). |
+| Demo simulation | `core/simulate.py` | **Different writer (demo)**: inserts user B's ordinary messages into A's timeline under normal or takeover timing (provisional values in `[simulation]`). Not a reported takeover (Section 4.1.3). `compare_three` adds the owner's own later window and the self-insertion control, through the same insertion code. |
+| Content indicators | `core/content.py`, `wordlists/content_cues.toml` | Six Table 4.3 content indicators as keyword and pattern rules (Bikol, Tagalog, English) and a transparent combined rule. Prototype rules, not trained models (Experiment 1, Section 4.4). |
+| Donation | `core/donation.py`, `extract/donate.py` | Section 4.3.2 donation mode: choose only the other account's messages, confirm the takeover, redact, keep gaps not dates, review and save; researcher second check. |
 | Orchestration | `core/pipeline.py` | Runs baseline → deviation → score → reasons for one window. |
-| Interface | `app.py`, `ui/` | Streamlit pages: Load data, Your baseline, Check a window, Simulate, Word lists, About. It also has a pipeline strip for the seven Table 4.5 stages, the risk result card, presenter mode, light and dark themes (system fonts only, `ui/theme.css`), and one shared Plotly template (`ui/theme.py`). |
+| Interface | `app.py`, `ui/` | Streamlit pages: Home, Load data, Your baseline, Check a window, Simulate, Content + behavior, Word lists, About, plus the Donation tool and a seven-step **Guided demo** (`ui/guided.py`), a glossary (`ui/glossary.py`), per-page questions (`ui/qa.py`) and a startup check (`ui/startup.py`). It also has a pipeline strip for the seven Table 4.5 stages, the risk result card, presenter mode, light and dark themes (system fonts only, `ui/theme.css`), and one shared Plotly template (`ui/theme.py`). |
 | Participant tool | `extract/extract_features.py` | Offline feature extraction with `--preview`. |
+| Internal check | `tools/natural_variation.py` | How often the owner's own windows are flagged or changed, per N and k. Numbers only; not a result for the paper. |
 
 All working values live in `config.toml`.
 
