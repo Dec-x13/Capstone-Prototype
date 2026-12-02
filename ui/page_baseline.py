@@ -8,6 +8,7 @@ import streamlit as st
 from core.explain import fmt_hour
 from core.features import LAUGH_STYLES
 from ui.components import active_span, bubble_phrase, empty, facts, md
+from ui.glossary import definition, plot_sec, sec, term
 from ui.state import cached_eval, prep, selected_start, settings, ss
 from ui.theme import LANG_COLORS, colors, show
 
@@ -27,16 +28,20 @@ def render() -> None:
     bm = b.messages
     c = colors()
 
-    st.subheader("Your baseline")
-    st.markdown(f"**N = {n} messages** before the selected window, cut into **{b.n_windows} overlapping windows "
-                f"of k = {k}** · {bm['ts'].iloc[0]:%b %d, %Y} to {bm['ts'].iloc[-1]:%b %d, %Y}")
+    md(f'<h3 class="bg-h">Your baseline {sec("Section 4.2.3")}</h3>')
+    md(f'<p class="bg-summary-line"><b>{term("baseline")}: N = {n} messages</b> before the selected window, cut into '
+       f'<b>{b.n_windows} overlapping windows of {term("window", "k")} = {k}</b> · '
+       f'{bm["ts"].iloc[0]:%b %d, %Y} to {bm["ts"].iloc[-1]:%b %d, %Y}</p>')
+    with st.container(key="hl_profile"):
+        md(f'<p class="bg-note"><b>N</b>: {definition("baseline")} <b>k</b>: {definition("window")}</p>')
 
     laugh = bm["laugh"].value_counts(normalize=True).reindex(LAUGH_STYLES, fill_value=0)
     top_laugh = laugh.drop("none").idxmax()
     laugh_line = (f"Laughs with “{top_laugh}”" if laugh[top_laugh] >= 0.03 else "Rarely laughs in text")
     lines = [f"Mostly active {active_span(bm['hour'])}", bubble_phrase(bm["n_words"]),
              f"Mostly {res.baseline_mix}", laugh_line, f"Messages {len(b.recipients)} recipients (coded)"]
-    md('<p class="bg-summary-line">' + " · ".join(lines) + "</p>")
+    with st.container(key="hl_profile_line"):
+        md('<p class="bg-summary-line">' + " · ".join(lines) + "</p>")
     one = float((bm["thread_type"] == "one-to-one").mean())
     days = (bm["ts"].iloc[-1] - bm["ts"].iloc[0]).total_seconds() / 86400
     tagged = float((bm["n_bikol"] + bm["n_tagalog"] + bm["n_english"] + bm["n_ambiguous"]).sum()
@@ -52,7 +57,7 @@ def render() -> None:
         fig = go.Figure(go.Bar(x=list(range(24)), y=hours.values, marker_color=c["bar"],
                                hovertemplate="%{customdata}: %{y} messages<extra></extra>",
                                customdata=[fmt_hour(h) for h in range(24)]))
-        fig.update_layout(title="When you message (hour of day)",
+        fig.update_layout(title="When you message (hour of day)" + plot_sec("Table 4.3"),
                           xaxis=dict(tickvals=[0, 6, 12, 18, 23], ticktext=["12 AM", "6 AM", "12 PM", "6 PM", "11 PM"]),
                           yaxis_title="messages")
         show(fig, "b_hours", 320)
@@ -60,7 +65,8 @@ def render() -> None:
         fig = go.Figure(go.Histogram(x=bm["n_words"], xbins=dict(start=0, size=2), marker_color=c["bar"],
                                      hovertemplate="%{x} words: %{y} messages<extra></extra>"))
         fig.add_vline(x=15.5, line_dash="dot", line_color=c["text"], annotation_text="long (>15 words)")
-        fig.update_layout(title="Bubble length", xaxis_title="words per message", yaxis_title="messages")
+        fig.update_layout(title="Bubble length" + plot_sec("Table 4.3"), xaxis_title="words per message",
+                          yaxis_title="messages")
         show(fig, "b_len", 320)
 
     left, right = st.columns(2, gap="large")
@@ -72,7 +78,8 @@ def render() -> None:
         fig = go.Figure(go.Bar(x=list(langs), y=shares, marker_color=[LANG_COLORS[x] for x in langs],
                                text=[f"{s:.0%}" for s in shares], textposition="outside", cliponaxis=False,
                                hovertemplate="%{x}: %{y:.0%}<extra></extra>"))
-        fig.update_layout(title=f"Language mix · mostly {res.baseline_mix}", yaxis=dict(tickformat=".0%",
+        fig.update_layout(title=f"Language mix · mostly {res.baseline_mix}" + plot_sec("Table 4.3"),
+                          yaxis=dict(tickformat=".0%",
                           range=[0, max(shares) * 1.25 if max(shares) else 1]))
         show(fig, "b_lang", 320)
     with right:
@@ -80,7 +87,7 @@ def render() -> None:
         fig = go.Figure(go.Bar(x=[names[s] for s in LAUGH_STYLES], y=laugh.values, marker_color=c["bar"],
                                text=[f"{v:.0%}" for v in laugh.values], textposition="outside", cliponaxis=False,
                                hovertemplate="%{x}: %{y:.0%} of messages<extra></extra>"))
-        fig.update_layout(title="Laughter style (share of messages)",
+        fig.update_layout(title="Laughter style (share of messages)" + plot_sec("Table 4.3"),
                           yaxis=dict(tickformat=".0%", range=[0, max(laugh.values) * 1.25 or 1]))
         show(fig, "b_laugh", 320)
 

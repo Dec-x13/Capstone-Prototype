@@ -9,7 +9,8 @@
 @media (prefers-color-scheme: dark) {
   :root { --bg-accent: #5FB8B3; --bg-sim: #E0A84A; }
 }
-.bg-header, .bg-pipeline, .bg-risk, .bg-facts, .bg-empty, .bg-reasons, .bg-summary-line, .bg-label, .bg-note {
+.bg-header, .bg-pipeline, .bg-risk, .bg-facts, .bg-empty, .bg-reasons, .bg-summary-line, .bg-label, .bg-note,
+.bg-home, .bg-cards, .bg-idea, .bg-offline, .bg-stepbar, .bg-term, .bg-sec, .bg-qa {
   --bg-text: currentColor;
   --bg-muted: color-mix(in srgb, currentColor 72%, transparent);
   --bg-rule: color-mix(in srgb, currentColor 28%, transparent);
@@ -78,3 +79,37 @@
 .bg-risk.compact .bg-level { font-size: 46px; }
 
 @media (max-width: 800px) { .bg-risk { grid-template-columns: 1fr; } }
+
+/* ---------- risk card, four lines (B7) */
+.bg-risk { display: block; }
+.bg-risk .bg-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
+.bg-risk .bg-shape { font-size: 40px; line-height: 1; color: var(--bg-risk); }
+.bg-risk .bg-level { font-size: 52px; font-weight: 750; line-height: 1; }
+.bg-risk .bg-meter { display: inline-flex; margin: 0; }
+.bg-risk .bg-l2 { margin-top: .6rem; }
+.bg-risk .bg-l3 { font-size: 20px; margin: .4rem 0 .2rem 0; }
+.bg-risk .bg-l4 { font-size: 15px; color: var(--bg-muted); margin: 0; }
+.bg-risk .bg-action { font-size: 17px; font-weight: 600; margin: .5rem 0 0 0; padding-top: .4rem;
+                      border-top: 1px solid var(--bg-rule); }
+.bg-risk.compact .bg-level { font-size: 42px; }
+
+/* ---------- glossary terms and manuscript references (B3) */
+.bg-term { border-bottom: 1px dotted currentColor; cursor: help; }
+.bg-term .bg-q { font-size: 11px; font-weight: 700; color: var(--bg-accent); margin-left: 2px; }
+.bg-sec { font-size: 13px; font-weight: 400; color: var(--bg-muted); margin-left: .4rem; white-space: nowrap; }
+
+/* ---------- home (B2) */
+.bg-home { margin: .6rem 0 1rem 0; }
+.bg-kicker { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--bg-muted); }
+.bg-story { font-size: 21px; line-height: 1.5; margin: .3rem 0 0 1.3rem; padding: 0; max-width: 62ch; }
+.bg-story li { margin: .3rem 0; }
+.bg-idea { font-size: 26px; font-weight: 650; line-height: 1.35; max-width: 50ch; margin: 1.2rem 0;
+           padding-left: 1rem; border-left: 6px solid var(--bg-accent); }
+.bg-cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+            margin: .6rem 0; padding: 0; }
+.bg-card { border: 1px solid var(--bg-rule); padding: 1rem 1.1rem; background: var(--bg-surface); }
+.bg-card-n { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center;
+             border-radius: 50%; background: var(--bg-accent); color: #fff; font-weight: 700; }
+.bg-card-t { font-size: 20px; font-weight: 650; margin: .5rem 0 .1rem 0; }
+.bg-card-d { font-size: 17px; margin: 0; color: var(--bg-muted); }
+.bg-offline { font-size: 18px; font-weight: 600; margin-top: .8rem; }

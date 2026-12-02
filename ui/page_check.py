@@ -7,7 +7,8 @@ import streamlit as st
 from core.anonymize import mask
 from core.features import FEATURES, GROUP_LABELS, Prepared, prepare_messages
 from core.pipeline import WindowResult, evaluate
-from ui.components import empty, group_chart, reasons, risk_card, timeline_chart
+from ui.components import card_details, empty, esc, group_chart, md, reasons, risk_card, timeline_chart
+from ui.glossary import term
 from ui.state import cached_eval, prep, settings, ss, window_starts, window_text
 from ui.theme import show
 
@@ -15,7 +16,9 @@ from ui.theme import show
 def result_block(res: WindowResult, key: str, simulated: bool = False, presenter: bool = False,
                  compact: bool = False) -> None:
     """Risk card, reasons and group chart. Used by this page and the Simulate page."""
-    risk_card(res, simulated=simulated, compact=compact)
+    with st.container(key=f"hl_card_{key}"):
+        risk_card(res, simulated=simulated, compact=compact)
+    card_details(res)
     st.markdown("**Why this looks unusual for this user**" if res.level != "Low"
                 else "**What changed, if anything**")
     reasons(res)
@@ -61,8 +64,9 @@ def render(presenter: bool) -> None:
         res = cached_eval(start)
     show(timeline_chart(p.table, res.split.baseline, res.split.window), "timeline")
     t = res.window.table["ts"]
-    st.markdown(f"**Window {no} of {len(starts)}** · {t.iloc[0]:%b %d, %Y %H:%M} to {t.iloc[-1]:%H:%M} · "
-                f"{len(t)} messages · mostly {res.window_mix}")
+    md(f'<p class="bg-summary-line"><b>{term("window", "Window")} {no} of {len(starts)}</b> · '
+       f'{t.iloc[0]:%b %d, %Y %H:%M} to {t.iloc[-1]:%H:%M} · {len(t)} messages · mostly {esc(res.window_mix)} · '
+       f'{term("risk")} below</p>')
     result_block(res, "check", presenter=presenter)
     masked_preview(window_text(start, k))
 

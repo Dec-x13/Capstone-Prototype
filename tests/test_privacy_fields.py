@@ -93,6 +93,8 @@ def test_donation_whitelist_is_tight():
 def test_distinctive_names_never_appear_on_screen(export):
     at = AppTest.from_file(APP, default_timeout=240)
     at.run()
+    at.session_state["nav_w"] = "Load data"
+    at.run()
     at.radio(key="A_src").set_value("Export folder on this computer")
     at.run()
     at.text_input(key="A_path").set_value(str(export))

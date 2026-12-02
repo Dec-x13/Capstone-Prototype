@@ -10,7 +10,8 @@ from __future__ import annotations
 import streamlit as st
 
 from core.config import cfg
-from ui import page_about, page_baseline, page_check, page_donate, page_load, page_simulate, page_words
+from ui import page_about, page_baseline, page_check, page_donate, page_home, page_load, page_simulate, page_words
+from ui import glossary
 from ui.components import CUTOFF_NOTE, PAGES, SYNTH_LABEL, badge, header, md, pipeline_strip
 from ui.state import CHAT_FILTERS, any_synthetic, init, reset, ss
 from ui.theme import inject
@@ -46,6 +47,7 @@ with st.sidebar:
     st.caption(CUTOFF_NOTE)
 
 inject(presenter)
+glossary.new_page()
 
 if donate_mode:
     header(True)
@@ -62,7 +64,9 @@ if choice:
 page = ss["page"]
 pipeline_strip(page)
 
-if page == "Load data":
+if page == "Home":
+    page_home.render()
+elif page == "Load data":
     page_load.render()
 elif page == "Your baseline":
     page_baseline.render()

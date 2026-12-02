@@ -19,7 +19,7 @@ def init() -> None:
     ss.setdefault("coder", RecipientCoder())
     ss.setdefault("results", {})
     ss.setdefault("sim_seed", 7)
-    ss.setdefault("page", "Load data")
+    ss.setdefault("page", "Home")
     ss.setdefault("k", cfg("windows", "k_default"))
     ss.setdefault("n", cfg("windows", "n_default"))
     ss.setdefault("ctx", True)

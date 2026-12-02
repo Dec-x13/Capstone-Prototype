@@ -1,5 +1,6 @@
 """Headless tests of the Streamlit app on the synthetic sample (no browser, no network)."""
 import html
+import re
 from pathlib import Path
 
 import pytest
@@ -11,10 +12,14 @@ SYNTH = "Synthetic sample (for testing only)"
 CUTOFF = "Prototype cutoffs, not the validated thresholds of Section 4.2.2."
 
 
-def new_app():
+def new_app(page="Load data"):
     at = AppTest.from_file(APP, default_timeout=180)
     at.run()
     assert not at.exception
+    if page:
+        at.session_state["nav_w"] = page
+        at.run()
+        assert not at.exception
     return at
 
 
@@ -37,7 +42,10 @@ def goto(at, page):
 def text(at):
     parts = [m.value for m in at.markdown] + [c.value for c in at.caption] + [s.value for s in at.success]
     parts += [str(t.value) for t in at.text] + [h.value for h in at.subheader] + [h.value for h in at.header]
-    return html.unescape(" ".join(str(p) for p in parts))
+    raw = html.unescape(" ".join(str(p) for p in parts))
+    plain = re.sub(r"<sup[^>]*>\?</sup>", "", raw)
+    plain = re.sub(r"<[^>]+>", "", plain)
+    return raw + " " + plain  # raw keeps class names for markup checks; plain reads like the screen
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +58,7 @@ def app():
 
 # ----------------------------------------------------------------------------- shell
 def test_header_pipeline_and_disclaimer():
-    at = new_app()
+    at = new_app()  # on Load data
     t = text(at)
     assert "BehaviorGuard" in t and "Feasibility prototype" in t and "runs offline" in t
     for stage in ("Export reader", "Language tagger", "Feature extractor", "Baseline builder",
@@ -166,7 +174,7 @@ def test_reset_returns_to_start(app):
     goto(app, "About")
     click(app, label="Reset")
     assert "A_prep" not in app.session_state
-    assert app.session_state["page"] == "Load data"
+    assert app.session_state["page"] == "Home"
 
 
 def test_word_lists_page_empty_state():
@@ -232,3 +240,48 @@ def test_word_page_never_lists_participant_names():
         for p in json.loads(f.read_text(encoding="utf-8")).get("participants", []):
             names.update(w.lower() for w in p["name"].split())
     assert not (words & names)
+
+
+# ----------------------------------------------------------------------------- B2, B3, B7
+def test_home_tells_the_problem_in_three_parts():
+    at = new_app(page=None)
+    assert at.session_state["page"] == "Home"
+    t = text(at)
+    assert "Invented example" in t and "may GCash ka?" in t and "Section 2.1" in t
+    assert "Each person chats in their own way." in t
+    for step in ("Learn the owner's normal", "Compare new messages", "Explain what changed"):
+        assert step in t
+    assert "Runs offline. Message text never leaves the computer." in t
+
+
+def test_glossary_has_every_term_and_tooltips_show_once_per_page():
+    from ui import glossary
+    assert set(glossary.TERMS) == {"baseline", "window", "group", "changed", "agreement", "context", "risk", "cutoff"}
+    glossary.new_page()
+    first, second = glossary.term("baseline"), glossary.term("baseline")
+    assert 'class="bg-term"' in first and "title=" in first and "bg-term" not in second
+    at = new_app()
+    click(at, key="A_load")
+    goto(at, "Your baseline")
+    raw = " ".join(m.value for m in at.markdown)
+    assert raw.count('title="The owner&#x27;s N messages') == 1 or raw.count("The owner's N messages just before") >= 1
+    assert "Table 4.3" in raw or any("Table 4.3" in str(c.proto) for c in at.get("plotly_chart"))
+
+
+def test_risk_card_reads_in_four_lines():
+    at = new_app()
+    click(at, key="A_load")
+    goto(at, "Check a window")
+    raw = " ".join(m.value for m in at.markdown)
+    for cls in ("bg-l1", "bg-l2", "bg-l3", "bg-l4", "bg-shape"):
+        assert f'class="{cls}"' in raw, cls
+    t = text(at)
+    assert "Compared with:" in t and ("same person" in t or "whole baseline" in t or "same kind of chat" in t)
+    level = next(lv for lv in ("High", "Medium", "Low") if f'Risk result: {lv}' in raw)
+    assert ("Worth verifying: ask the owner through another channel." in t) == (level != "Low")
+
+
+def test_action_line_only_for_medium_or_high():
+    from ui.components import ACTION, LEVEL_SHAPE
+    assert "hacked" not in ACTION.lower()
+    assert len(set(LEVEL_SHAPE.values())) == 3

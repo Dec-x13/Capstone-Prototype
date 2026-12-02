@@ -13,16 +13,20 @@ from core.config import cfg
 from core.explain import fmt_hour, habits_vs_length
 from core.features import GROUP_LABELS, GROUPS
 from core.pipeline import WindowResult
+from ui.glossary import plot_sec, sec, term
 from ui.theme import RISK_COLORS, colors
 
 STAGES = ["Export reader", "Language tagger", "Feature extractor", "Baseline builder", "Deviation scorer",
           "Explanation generator", "Interface"]
-PAGES = ["Load data", "Your baseline", "Check a window", "Simulate", "Word lists", "About"]
+PAGES = ["Home", "Load data", "Your baseline", "Check a window", "Simulate", "Content + behavior", "Word lists",
+         "About"]
 PAGE_STAGES = {
+    "Home": set(),
     "Load data": {"Export reader"},
     "Your baseline": {"Language tagger", "Feature extractor", "Baseline builder"},
     "Check a window": {"Deviation scorer", "Explanation generator", "Interface"},
     "Simulate": {"Deviation scorer", "Explanation generator", "Interface"},
+    "Content + behavior": {"Deviation scorer", "Explanation generator", "Interface"},
     "Word lists": {"Language tagger"},
     "About": set(STAGES),
 }
@@ -31,6 +35,9 @@ CUTOFF_NOTE = "Prototype cutoffs, not the validated thresholds of Section 4.2.2.
 LEVEL_SEGMENTS = {"Low": 1, "Medium": 2, "High": 3}
 LEVEL_PHRASE = {"Low": "looks like this user", "Medium": "somewhat unusual · worth verifying",
                 "High": "unusual for this user · worth verifying"}
+LEVEL_SHAPE = {"Low": "○", "Medium": "◆", "High": "▲"}  # shape as well as color, so the level never relies on color
+ACTION = "Worth verifying: ask the owner through another channel."
+
 
 
 def esc(x) -> str:
@@ -75,38 +82,56 @@ def facts(rows: list[tuple[str, object]]) -> None:
 
 
 # ----------------------------------------------------------------------------- risk card
+def compared_with(res: WindowResult) -> str:
+    ref = res.deviation.reference
+    if ref.match_kind == "chat type":
+        return "messages in the same kind of chat (context-matched)"
+    if ref.context_matched:
+        return "messages to the same person (context-matched)"
+    return "whole baseline"
+
+
+def top_reason(res: WindowResult) -> str:
+    items = res.reasons[:-2]
+    if not items:
+        return "Nothing stands out from this owner's usual messages."
+    r = items[0]
+    return r[0].upper() + r[1:]
+
+
 def risk_card(res: WindowResult, simulated: bool = False, compact: bool = False) -> None:
+    """Readable in three seconds (B7): level as word and shape, groups changed, top reason, what it was compared
+    with. Details sit below the card."""
     dev, sc, level = res.deviation, res.score, res.level
     color = RISK_COLORS[level]
     segs = "".join(f'<span class="{"on" if i < LEVEL_SEGMENTS[level] else ""}"></span>' for i in range(3))
     sqs = "".join(f'<span class="bg-sq{" on" if g in dev.groups_changed else ""}" '
                   f'title="{esc(GROUP_LABELS[g])}: {"changed" if g in dev.groups_changed else "usual"}">'
                   f'{esc(GROUP_LABELS[g])}</span>' for g in GROUPS)
-    ref = dev.reference
-    if ref.match_kind == "chat type":
-        ref_line = f"Compared with {ref.rows.sum()} baseline windows of the same kind of chat (context-matched)"
-    elif ref.context_matched:
-        ref_line = f"Compared with {ref.rows.sum()} baseline windows sent to the same recipient (context-matched)"
-    else:
-        ref_line = f"Compared with the whole baseline ({ref.rows.sum()} windows)"
-    sim = f'{badge("Simulated", "sim")}<br>' if simulated else ""
-    small = " · small baseline: read the fallback score too" if sc.small_baseline else ""
+    sim = f'{badge("Simulated", "sim")} ' if simulated else ""
+    action = (f'<p class="bg-action">{esc(ACTION)}</p>' if level != "Low" else "")
     md(f'''
 <section class="bg-risk{' compact' if compact else ''}" style="--bg-risk:{color}" role="group" aria-label="Risk result: {esc(level)}">
-  <div>
-    {sim}<p class="bg-level">{esc(level)}</p>
-    <div class="bg-meter" aria-hidden="true">{segs}</div>
-    <span class="bg-chip">{esc(LEVEL_PHRASE[level])}</span>
-  </div>
-  <div>
-    <p class="bg-agree">{dev.agreement} of 6 behavior groups changed</p>
-    <div class="bg-groups">{sqs}</div>
-    <p class="bg-line">{esc(habits_vs_length(dev))}</p>
-    <p class="bg-line">{esc(ref_line)}</p>
-  </div>
-  <div class="bg-foot">Score is higher than {sc.percentile:.0f}% of this owner's baseline windows
-    ({esc(sc.detector)}) · largest |z| = {sc.fallback_score:.1f}{esc(small)} · {esc(CUTOFF_NOTE)}</div>
+  <div class="bg-l1">{sim}<span class="bg-shape" aria-hidden="true">{LEVEL_SHAPE[level]}</span>
+    <span class="bg-level">{esc(level)}</span><span class="bg-meter" aria-hidden="true">{segs}</span>
+    <span class="bg-chip">{esc(LEVEL_PHRASE[level])}</span> {sec("Section 4.2.2")}</div>
+  <div class="bg-l2"><p class="bg-agree">{dev.agreement} of 6 {term("group", "behavior groups")} changed</p>
+    <div class="bg-groups">{sqs}</div></div>
+  <p class="bg-l3">{esc(top_reason(res))}</p>
+  <p class="bg-l4">Compared with: {esc(compared_with(res))}</p>
+  {action}
 </section>''')
+
+
+def card_details(res: WindowResult) -> None:
+    """The finer print under the card."""
+    sc = res.score
+    small = " · small baseline: read the fallback score too" if sc.small_baseline else ""
+    cal = (f"held-out windows ({sc.n_calibration_windows})" if sc.calibrated
+           else f"baseline windows ({sc.n_calibration_windows})")
+    md(f'<p class="bg-note">{esc(habits_vs_length(res.deviation))} Score is higher than {sc.percentile:.0f}% of this '
+       f'owner\'s {esc(cal)} ({esc(sc.detector)}) · largest |z| = {sc.fallback_score:.1f}{esc(small)} · '
+       f'{term("cutoff", "Prototype cutoffs")}, not the validated thresholds of Section 4.2.2.</p>')
 
 
 def reasons(res: WindowResult) -> None:
@@ -131,7 +156,7 @@ def group_chart(res: WindowResult) -> go.Figure:
     fig.add_trace(go.Scatter(x=cuts, y=[GROUP_LABELS[g] for g in GROUPS], mode="markers", name="cutoff",
                              marker=dict(symbol="line-ns", size=26, line=dict(width=3, color=c["text"])),
                              hovertemplate="%{y}: cutoff |z| %{x:.2f}<extra></extra>"))
-    fig.update_layout(title="Deviation by behavior group", height=340,
+    fig.update_layout(title="Deviation by behavior group" + plot_sec("Table 4.3"), height=340,
                       xaxis=dict(title="largest |z| in the group (tick = that group's cutoff)", rangemode="tozero"),
                       yaxis=dict(autorange="reversed"))
     return fig
@@ -173,7 +198,8 @@ def timeline_chart(table: pd.DataFrame, baseline: range, window: range) -> go.Fi
     if len(ts[in_b]):
         fig.add_vrect(x0=ts[in_b].min(), x1=ts[in_w].max(), fillcolor=c["accent"], opacity=0.07, line_width=0)
     shown = "" if len(pts) == len(table) else f" · latest {TIMELINE_MAX_POINTS:,} of {len(table):,} plus the window"
-    fig.update_layout(title=f"Your sent messages over time (dots only, no text){shown}", height=320, showlegend=True,
+    fig.update_layout(title=f"Your sent messages over time (dots only, no text){shown}" + plot_sec("Section 4.2.3"),
+                      height=320, showlegend=True,
                       legend=dict(orientation="h", y=-0.3, x=0),
                       xaxis=dict(rangeselector=dict(buttons=[
                           dict(count=1, label="1 day", step="day", stepmode="backward"),
