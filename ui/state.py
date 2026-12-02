@@ -49,6 +49,7 @@ def load_user(slot: str, path: str, owner: str, synthetic: bool) -> None:
     for t in _FILTER_TYPE.values():
         ss.pop(f"{slot}_prep_{t}", None)
     ss[f"{slot}_summary"] = res.summary()
+    ss[f"{slot}_names"] = res.name_hashes  # salted hashes only, never the names
     ss[f"{slot}_synthetic"] = synthetic
     ss["results"] = {}
     ss.pop("sim", None)

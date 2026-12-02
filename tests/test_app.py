@@ -211,3 +211,24 @@ def test_window_picker_defaults_to_latest():
     goto(at, "Check a window")
     s = at.slider(key="win_idx")
     assert s.value == s.max
+
+
+def test_baseline_shows_share_of_words_tagged():
+    at = new_app()
+    click(at, key="A_load")
+    goto(at, "Your baseline")
+    assert "Words with a language tag" in text(at)
+
+
+def test_word_page_never_lists_participant_names():
+    at = new_app()
+    click(at, key="A_load")
+    goto(at, "Word lists")
+    words = {r["word"] for r in at.session_state["word_candidates"]}
+    import json
+    from conftest import USER_A
+    names = set()
+    for f in USER_A.rglob("message_*.json"):
+        for p in json.loads(f.read_text(encoding="utf-8")).get("participants", []):
+            names.update(w.lower() for w in p["name"].split())
+    assert not (words & names)

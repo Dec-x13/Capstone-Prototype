@@ -39,7 +39,10 @@ def render() -> None:
     md('<p class="bg-summary-line">' + " · ".join(lines) + "</p>")
     one = float((bm["thread_type"] == "one-to-one").mean())
     days = (bm["ts"].iloc[-1] - bm["ts"].iloc[0]).total_seconds() / 86400
+    tagged = float((bm["n_bikol"] + bm["n_tagalog"] + bm["n_english"] + bm["n_ambiguous"]).sum()
+                   / max(1, bm["n_plain_words"].sum()))
     facts([("Chats in this baseline", f"{one:.0%} one-to-one · {1 - one:.0%} group"),
+           ("Words with a language tag", f"{tagged:.0%} (the rest are in no word list yet; lists are preliminary)"),
            ("Time covered", f"{days:.1f} days" if days >= 1 else f"{days * 24:.1f} hours"),
            ("Chats used", ss.get("chat_filter", "All chats"))])
 

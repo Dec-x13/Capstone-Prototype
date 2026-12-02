@@ -164,6 +164,35 @@ def unknown_word_counts(texts, min_count: int = 3, wordlist_dir: str | None = No
     return [(w, c) for w, c in counts.most_common() if c >= min_count]
 
 
+def unknown_word_table(texts, min_count: int = 3, exclude=None, wordlist_dir: str | None = None) -> list[dict]:
+    """Like unknown_word_counts, plus a `possible_name` flag: the word is capitalized in most of its uses that are
+    not at the start of a message. `exclude(word) -> bool` drops words outright (e.g. participant names)."""
+    from collections import Counter
+    counts: Counter = Counter()
+    caps: Counter = Counter()
+    mid: Counter = Counter()
+    for text in texts:
+        for i, tok in enumerate(tokenize(text)):
+            w = re.sub(r"[\W_]", "", tok.lower())
+            if len(w) < 2 or not w.isalpha() or is_laughter(w) or is_emoji(tok):
+                continue
+            if tag_token(w, wordlist_dir) != "other":
+                continue
+            base = destretch(w)[0]
+            counts[base] += 1
+            if i > 0:
+                mid[base] += 1
+                caps[base] += tok[:1].isupper() and not tok.isupper()
+    out = []
+    for w, c in counts.most_common():
+        if c < min_count:
+            break
+        if exclude is not None and exclude(w):
+            continue
+        out.append({"word": w, "count": c, "possible_name": mid[w] > 0 and caps[w] / mid[w] >= 0.5})
+    return out
+
+
 def add_words(lang: str, words, wordlist_dir: str | None = None) -> int:
     """Append reviewed words to wordlists/<lang>.txt (skipping ones already there) and reload the lexicon.
     Returns how many were added. A word added to a second language becomes `ambiguous` automatically."""

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import zipfile
 from collections import Counter
@@ -58,6 +59,14 @@ _PLACEHOLDER = re.compile(
     r"|Reacted .+ to your message|You unsent a message\.?|This message was unsent\.?)$",
     re.IGNORECASE,
 )
+
+
+_NAME_SALT = os.urandom(16)  # per process, memory only: name hashes cannot be matched outside this run
+
+
+def name_hash(word: str) -> str:
+    """Salted hash of one lowercase name part. Lets the app recognise names without keeping them."""
+    return hashlib.sha256(_NAME_SALT + word.lower().encode("utf-8")).hexdigest()
 
 
 def fix_encoding(s: str) -> str:
@@ -326,6 +335,7 @@ class LoadResult:
     skipped_by_kind: dict = field(default_factory=dict)  # {"media": n, "unsent": n, "call": n, "other": n}
     source: str = "unzipped folder"
     n_duplicates: int = 0     # identical messages seen twice (e.g. across zip parts, or e2ee overlap)
+    name_hashes: frozenset = frozenset()  # salted hashes of participant name parts (to keep names out of word lists)
 
     def summary(self) -> dict:
         """Counts only, safe to display."""
@@ -355,8 +365,11 @@ def load_owner_messages(root: str | Path, owner: str, coder: RecipientCoder | No
     source = source_label(root)
     root = resolve_root(root)
     layouts = _detect(root)
+    name_parts: set[str] = set()
     for _, thread in iter_threads(root):
         n_threads += 1
+        for p in thread.participants:
+            name_parts.update(name_hash(w) for w in re.findall(r"[^\W\d_]+", p.lower()) if len(w) > 1)
         others = [p for p in thread.participants if p != owner]
         if thread.is_group:
             recipient = f"group:{thread.thread_id}"
@@ -385,4 +398,5 @@ def load_owner_messages(root: str | Path, owner: str, coder: RecipientCoder | No
     dup = pd.DataFrame({"r": df["recipient_code"], "t": df["ts"], "h": digest}).duplicated()
     n_dup = int(dup.sum())
     df = df.loc[~dup].reset_index(drop=True)
-    return LoadResult(df, layouts, n_threads, len(df), n_other, n_skip, dict(skipped), source, n_dup)
+    return LoadResult(df, layouts, n_threads, len(df), n_other, n_skip, dict(skipped), source, n_dup,
+                      frozenset(name_parts))

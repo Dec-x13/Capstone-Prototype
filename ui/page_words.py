@@ -6,7 +6,8 @@ import pandas as pd
 import streamlit as st
 
 from core.features import prepare_messages
-from core.language_tagger import LANGS, add_words, unknown_word_counts
+from core.export_reader import name_hash
+from core.language_tagger import LANGS, add_words, unknown_word_table
 from ui.components import empty, facts
 from ui.state import ss
 
@@ -45,25 +46,34 @@ def render() -> None:
                "Choose **Skip** for names, places you'd rather not share, and anything private.")
 
     if "word_candidates" not in ss:
+        names = ss.get("A_names", frozenset())
         with st.spinner("Counting unknown words..."):
-            ss["word_candidates"] = unknown_word_counts(ss["A_df"]["text"], min_count=3)
+            ss["word_candidates"] = unknown_word_table(ss["A_df"]["text"], min_count=3,
+                                                       exclude=lambda w: name_hash(w) in names)
     skipped = ss.setdefault("words_skipped", set())
-    pending = [(w, c) for w, c in ss["word_candidates"] if w not in skipped]
+    pending = [r for r in ss["word_candidates"] if r["word"] not in skipped]
     if not pending:
         st.success("No unknown words used 3 or more times are left to review.")
         return
     how_many = st.select_slider("Words to review at a time", [20, 40, 80], value=40, key="words_n")
-    table = pd.DataFrame([{"Word": w, "Times used": c, "Language": "Skip"} for w, c in pending[:how_many]])
-    st.caption(f"{len(pending):,} unknown words are used 3 or more times. The most frequent come first.")
+    table = pd.DataFrame([{"Word": r["word"], "Times used": r["count"],
+                           "Possible name": "Yes" if r["possible_name"] else "", "Not a name": False,
+                           "Language": "Skip"} for r in pending[:how_many]])
+    st.caption(f"{len(pending):,} unknown words are used 3 or more times. The most frequent come first. "
+               "Names of people in the chats are never listed. Words usually written with a capital letter are "
+               "marked **Possible name**: they are saved only if you tick **Not a name**.")
     edited = st.data_editor(
         table, key="words_editor", hide_index=True, use_container_width=True,
-        disabled=["Word", "Times used"],
-        column_config={"Language": st.column_config.SelectboxColumn("Language", options=CHOICES, required=True)},
+        disabled=["Word", "Times used", "Possible name"],
+        column_config={"Language": st.column_config.SelectboxColumn("Language", options=CHOICES, required=True),
+                       "Not a name": st.column_config.CheckboxColumn("Not a name")},
     )
     if st.button("Save tagged words", type="primary", key="words_save"):
+        ok = (edited["Possible name"] != "Yes") | edited["Not a name"]
+        held = int(((edited["Language"] != "Skip") & ~ok).sum())
         added = {}
         for lang in LANGS:
-            words = edited.loc[edited["Language"] == lang.capitalize(), "Word"].tolist()
+            words = edited.loc[(edited["Language"] == lang.capitalize()) & ok, "Word"].tolist()
             if words:
                 added[lang] = add_words(lang, words)
         skipped.update(edited.loc[edited["Language"] == "Skip", "Word"].tolist())
@@ -71,5 +81,9 @@ def render() -> None:
             _refresh_features()
         total = sum(added.values())
         msg = ", ".join(f"{n} {lang.capitalize()}" for lang, n in added.items() if n) or "none"
-        st.success(f"Saved {total} words ({msg}). Skipped words are hidden for this session only and are not saved.")
+        held_msg = f" {held} possible names were not saved because **Not a name** was not ticked." if held else ""
+        ss["words_flash"] = (f"Saved {total} words ({msg}).{held_msg} Skipped words are hidden for this session "
+                             "only and are not saved.")
         st.rerun()
+    if "words_flash" in ss:
+        st.success(ss.pop("words_flash"))
