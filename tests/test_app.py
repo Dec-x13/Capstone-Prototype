@@ -305,3 +305,87 @@ def test_content_behavior_page():
     assert raw.count("<dt>Content only</dt>") == 4 and raw.count("<dt>Behavior only</dt>") == 4
     assert "Prototype rule. The study trains and compares the three approaches in Experiment 1 (Section 4.4)." in t
     assert "Send back ko lang" not in t and "09181234567" not in t  # indicators only, never the text
+
+
+# ----------------------------------------------------------------------------- B1, B6, B8, B9
+def test_guided_demo_walks_seven_steps():
+    from ui.guided import STEPS
+    at = new_app(page=None)
+    at.toggle(key="guided").set_value(True)
+    at.run()
+    assert not at.exception
+    t = text(at)
+    assert "Step 1 of 7" in t and "What problem does this solve?" in t
+    assert ".st-key-hl_story" in " ".join(str(h.proto) for h in at.get("html"))
+    next(b for b in at.button if b.key == "side_sample").click()
+    at.run()
+    for i in range(2, 8):
+        click(at, key="guide_next")
+        assert at.session_state["page"] == STEPS[i - 1][0]
+        assert f"Step {i} of 7" in text(at) and STEPS[i - 1][1] in text(at)
+    click(at, key="guide_back")
+    assert "Step 6 of 7" in text(at)
+    click(at, key="guide_next")
+    click(at, key="guide_simple")
+    assert at.session_state["page"] == "Everyday view"
+    t = text(at)
+    assert "What an everyday user would see" in t and "How you usually message" in t
+    at.toggle(key="guided").set_value(False)
+    at.run()
+    assert "Step 7 of 7" not in text(at)
+
+
+def test_reset_returns_guided_demo_to_step_one():
+    at = new_app(page=None)
+    at.toggle(key="guided").set_value(True)
+    at.run()
+    click(at, key="guide_next")
+    click(at, label="Reset")
+    assert at.session_state["guide_step"] == 1
+
+
+@pytest.mark.parametrize("page", ["Load data", "Your baseline", "Check a window", "Simulate", "About"])
+def test_questions_expander_on_each_page(page):
+    at = new_app(page=page)
+    exp = [e for e in at.expander if e.label == "Questions you may have"]
+    assert len(exp) == 1
+    from ui.qa import QA
+    assert len(QA[page]) in (2, 3)
+
+
+def test_startup_check_and_sample_fallback():
+    at = new_app(page="Check a window")
+    assert "Startup check" in [e.label for e in at.expander]
+    t = text(at)
+    assert "Python:" in t and "Offline:" in t and "Sample data:" in t and "Last test run:" in t
+    next(b for b in at.button if b.key == "side_sample").click()
+    at.run()
+    assert "A_prep" in at.session_state and "B_prep" in at.session_state
+
+
+def test_failed_export_offers_the_sample(tmp_path):
+    (tmp_path / "not_an_export.txt").write_text("x", encoding="utf-8")
+    at = new_app()
+    at.radio(key="A_src").set_value("Export folder on this computer")
+    at.run()
+    at.text_input(key="A_path").set_value(str(tmp_path))
+    at.run()
+    assert at.error and "Use the sample instead" in [b.label for b in at.button]
+
+
+def test_window_picker_shortcuts():
+    at = new_app()
+    click(at, key="A_load")
+    goto(at, "Check a window")
+    s = at.slider(key="win_idx")
+    top = s.max
+    s.set_value(1)
+    at.run()
+    click(at, key="pick_latest")
+    assert at.slider(key="win_idx").value == top
+    at.number_input(key="rehearsed_w").set_value(3)
+    at.run()
+    click(at, key="pick_rehearsed")
+    assert at.slider(key="win_idx").value == 3
+    click(at, key="pick_random")
+    assert 1 <= at.slider(key="win_idx").value <= top

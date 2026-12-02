@@ -53,8 +53,9 @@ def render() -> None:
 - The participant extraction script shares only timestamps, codes, numeric features and salted hashes.
 """)
 
-    st.subheader("Limitations")
-    st.markdown(f"""
+    lim = st.container(key="hl_limits")
+    lim.subheader("Limitations")
+    lim.markdown(f"""
 - This is a **feasibility demo** on the two researchers' own exports and a synthetic sample. It reports
   **no performance figures**.
 - **A change is a risk signal, not proof.** New topics, new group chats, being in a hurry, or a friend typing with

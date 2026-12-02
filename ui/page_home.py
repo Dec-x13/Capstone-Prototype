@@ -1,6 +1,8 @@
 """Home: the problem in 20 seconds (B2). Story labelled as an invented example; no images, emoji or gradients."""
 from __future__ import annotations
 
+import streamlit as st
+
 from ui.components import md
 
 STORY = [
@@ -17,9 +19,10 @@ STEPS = [
 
 
 def render() -> None:
-    md('<section class="bg-home" aria-label="The problem">'
-       '<p class="bg-kicker">The problem <span class="bg-label synth">Invented example</span></p>'
-       '<ol class="bg-story">' + "".join(f"<li>{s}</li>" for s in STORY) + "</ol></section>")
+    with st.container(key="hl_story"):
+        md('<section class="bg-home" aria-label="The problem">'
+           '<p class="bg-kicker">The problem <span class="bg-label synth">Invented example</span></p>'
+           '<ol class="bg-story">' + "".join(f"<li>{s}</li>" for s in STORY) + "</ol></section>")
     md('<p class="bg-idea">Each person chats in their own way. When the account\'s messages stop looking like the '
        "owner, that is worth checking.</p>")
     cards = "".join(f'<li class="bg-card"><span class="bg-card-n" aria-hidden="true">{i}</span>'

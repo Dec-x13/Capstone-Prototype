@@ -109,6 +109,26 @@ def step_open() -> None:
 
 
 # ----------------------------------------------------------------------------- step 2: usual habits
+def render_embedded(prep) -> None:
+    """The everyday-user view inside the full app (B9), for user A's loaded timeline."""
+    st.html(f"<style>{CSS}</style>")
+    k, n = k_n()
+    key = ("s_emb", len(prep), k, n)
+    if ss.get("s_emb_key") != key:
+        starts = list(valid_window_starts(len(prep), k, n))[-RECENT_GROUPS:]
+        with st.spinner("Comparing the latest messages with the usual habits..."):
+            ss["s_emb"] = [evaluate(prep, s, k, n) for s in starts]
+        ss["s_emb_key"] = key
+    results = ss["s_emb"]
+    if not results:
+        st.info("Not enough messages for the everyday view.")
+        return
+    st.markdown("**What an everyday user would see.** The same pipeline, with every number and setting hidden.")
+    step_habits(results[-1])
+    step_check(results)
+    footer()
+
+
 def latest_results() -> list[WindowResult]:
     if "s_recent" not in ss:
         k, n = k_n()

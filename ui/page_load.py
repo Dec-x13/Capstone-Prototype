@@ -9,6 +9,7 @@ from core.config import SAMPLE_DIR
 from core.export_reader import UnknownLayoutError, detect_layouts, suggest_owner
 from ui.components import SYNTH_LABEL, badge, esc, facts, md
 from ui.state import load_user, ss
+from ui.startup import sample_button
 
 PANELS = {
     "A": ("User A · account owner", "user_a",
@@ -32,7 +33,8 @@ def panel(slot: str) -> None:
     st.caption(blurb)
     loaded = f"{slot}_summary" in ss
     if loaded:
-        summary(slot)
+        with st.container(key=f"hl_load_{slot}"):
+            summary(slot)
     box = st.expander("Change data", expanded=False) if loaded else st.container()
     with box:
         form(slot, sample)
@@ -94,20 +96,23 @@ def form(slot: str, sample: str) -> None:
             ss[f"{slot}_suggest_path"] = str(p)
     except (UnknownLayoutError, OSError, ValueError) as e:
         st.error(f"Could not read this export: {e}")
+        sample_button(f"{slot}_fallback_detect")
         return
     st.caption(f"Detected layout: {', '.join(layouts)}")
     owner = st.text_input("Owner's display name", value=ss[f"{slot}_suggest"], key=f"{slot}_owner_{p}",
                           help="Suggested: the most frequent sender. Only this person's own sent messages are kept.")
     if st.button(f"Load user {slot}", key=f"{slot}_load", type="primary"):
         try:
-            with st.spinner("Reading the export and dropping other people's messages..."):
-                load_user(slot, str(p), owner, synthetic)
+            bar = st.progress(0.0, text="Starting...")
+            load_user(slot, str(p), owner, synthetic, progress=lambda f, t: bar.progress(f, text=t))
             st.rerun()
         except LookupError:
             st.error(f"No text messages from \"{owner}\" were found. Names must match exactly. "
                      f"The most frequent sender in this export is \"{ss[f'{slot}_suggest']}\".")
+            sample_button(f"{slot}_fallback_name")
         except (UnknownLayoutError, OSError, ValueError) as e:
             st.error(f"Could not read this export: {e}")
+            sample_button(f"{slot}_fallback_read")
 
 
 __all__ = ["render", "esc"]

@@ -25,6 +25,8 @@ def init() -> None:
     ss.setdefault("ctx", True)
     ss.setdefault("presenter", False)
     ss.setdefault("chat_filter", CHAT_FILTERS[0])
+    ss.setdefault("guide_step", 1)
+    ss.setdefault("rehearsed", 0)
 
 
 def reset() -> None:
@@ -40,12 +42,16 @@ def any_synthetic() -> bool:
     return bool(ss.get("A_synthetic") or ss.get("B_synthetic"))
 
 
-def load_user(slot: str, path: str, owner: str, synthetic: bool) -> None:
+def load_user(slot: str, path: str, owner: str, synthetic: bool, progress=None) -> None:
+    step = progress or (lambda frac, text: None)
+    step(0.05, "Reading the export and dropping other people's messages...")
     res = load_owner_messages(path, owner, ss["coder"])
     if len(res.df) == 0:
         raise LookupError(owner)
+    step(0.6, "Turning the owner's messages into numbers (language tags, habits, timing)...")
     ss[f"{slot}_df"] = res.df                  # text: memory only
     ss[f"{slot}_prep"] = prepare_messages(res.df)
+    step(1.0, "Done.")
     for t in _FILTER_TYPE.values():
         ss.pop(f"{slot}_prep_{t}", None)
     ss[f"{slot}_summary"] = res.summary()

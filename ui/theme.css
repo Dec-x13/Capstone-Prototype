@@ -129,3 +129,9 @@
 .bg-views dd { margin: 0; font-size: 17px; }
 .bg-mini { font-weight: 700; color: var(--bg-risk); }
 .bg-rule { font-size: 18px; margin: .6rem 0 .2rem 0; }
+
+/* ---------- guided demo (B1) and startup check (B8) */
+.bg-stepbar { border: 2px solid var(--bg-accent); padding: .5rem .9rem; margin: .2rem 0 .4rem 0; }
+.bg-step-n { font-size: 20px; font-weight: 700; margin: 0; }
+.bg-step-a { font-size: 18px; margin: .2rem 0 0 0; }
+.bg-ready { color: #2F6B3F; font-weight: 700; margin: .3rem 0 0 0; }

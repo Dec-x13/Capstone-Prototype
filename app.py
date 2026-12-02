@@ -12,7 +12,7 @@ import streamlit as st
 from core.config import cfg
 from ui import (page_about, page_baseline, page_check, page_content, page_donate, page_home, page_load,
                 page_simulate, page_words)
-from ui import glossary
+from ui import glossary, guided, qa, simple, startup
 from ui.components import CUTOFF_NOTE, PAGES, SYNTH_LABEL, badge, header, md, pipeline_strip
 from ui.state import CHAT_FILTERS, any_synthetic, init, reset, ss
 from ui.theme import inject
@@ -42,7 +42,15 @@ with st.sidebar:
                     f"**{'on' if ss['ctx'] else 'off'}** · {ss['chat_filter'].lower()}")
     if any_synthetic():
         md(badge(SYNTH_LABEL, "synth"))
+    guided_on = st.toggle("Guided demo", key="guided", on_change=guided.start,
+                          help="Seven steps with Back and Next; each answers one question the panel may ask.")
     st.button("Reset", on_click=reset, use_container_width=True, help="Clear all loaded data and start over.")
+    startup.sample_button("side_sample")
+    if not presenter:
+        ss["rehearsed"] = int(st.number_input("Rehearsed window number (this session)", 0, 100000,
+                                              int(ss.get("rehearsed") or 0), key="rehearsed_w",
+                                              help="Set the window you rehearsed; Check a window can jump to it."))
+    startup.panel()
     donate_mode = st.toggle("Donation tool", key="donate_mode",
                             help="For donors after ethics clearance (Section 4.3.2): share messages from a takeover.")
     st.caption(CUTOFF_NOTE)
@@ -59,11 +67,18 @@ if donate_mode:
 
 # ----------------------------------------------------------------------------- navigation + header
 header(any_synthetic())
-choice = st.segmented_control("Page", PAGES, default=ss["page"], key="nav_w", label_visibility="collapsed")
-if choice:
-    ss["page"] = choice
+if ss["page"] in PAGES or "nav_w" not in ss:
+    choice = st.segmented_control("Page", PAGES, default=ss["page"] if ss["page"] in PAGES else None, key="nav_w",
+                                  label_visibility="collapsed")
+    if choice and choice != ss["page"]:
+        ss["page"] = choice
+else:  # the everyday view is reached from the last guided step, not from the page buttons
+    st.button("Back to the full app", key="back_full", on_click=lambda: ss.update(page="About", nav_w="About"))
 page = ss["page"]
 pipeline_strip(page)
+if ss.get("guided"):
+    guided.step_bar()
+    page = ss["page"]
 
 if page == "Home":
     page_home.render()
@@ -79,7 +94,14 @@ elif page == "Content + behavior":
     page_content.render()
 elif page == "Word lists":
     page_words.render()
+elif page == "Everyday view":
+    from ui.state import prep as _prep
+    if _prep("A") is None:
+        st.info("Load user A first (or press Use the sample instead in the sidebar).")
+    else:
+        simple.render_embedded(_prep("A"))
 else:
     page_about.render()
+qa.render(page)
 
 st.caption(CUTOFF_NOTE + " A change in behavior is a risk signal worth verifying, not proof.")

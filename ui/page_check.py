@@ -1,6 +1,8 @@
 """Page 3: Check a window. The risk result card is the hero."""
 from __future__ import annotations
 
+import random
+
 import pandas as pd
 import streamlit as st
 
@@ -57,6 +59,16 @@ def render(presenter: bool) -> None:
 
     current = ss.get("sel_start", starts[-1])
     default_no = starts.index(current) + 1 if current in starts else len(starts)
+    if "win_idx" in ss:
+        ss["win_idx"] = max(1, min(len(starts), int(ss["win_idx"])))
+    rehearsed = int(ss.get("rehearsed") or 0)
+    b1, b2, b3, _ = st.columns([1, 1.4, 1, 4])
+    b1.button("Latest", key="pick_latest", on_click=lambda: ss.update(win_idx=len(starts)), use_container_width=True)
+    b2.button(f"Rehearsed window{f' ({rehearsed})' if rehearsed else ''}", key="pick_rehearsed",
+              disabled=not (1 <= rehearsed <= len(starts)), on_click=lambda: ss.update(win_idx=rehearsed),
+              use_container_width=True, help="Set the rehearsed window number in the sidebar.")
+    b3.button("Random", key="pick_random", use_container_width=True,
+              on_click=lambda: ss.update(win_idx=random.randint(1, len(starts))))
     no = st.slider("Window number (later = more recent)", 1, len(starts), default_no, key="win_idx")
     start = starts[no - 1]
     ss["sel_start"] = start

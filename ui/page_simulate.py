@@ -93,7 +93,7 @@ def render(presenter: bool) -> None:
     c = ss["sim3"]
     st.caption(f"{CONDITIONS[c.other_info.condition][0]} · columns 2 and 3 inserted at the same position with the "
                "same timing.")
-    cols = st.columns(3, gap="medium")
+    cols = st.container(key="hl_compare").columns(3, gap="medium")
     for i, (col, (title, note), (res, sim)) in enumerate(zip(cols, COLUMNS, [(c.own, False), (c.self_inserted, True),
                                                                          (c.other_inserted, True)]), 1):
         with col:
