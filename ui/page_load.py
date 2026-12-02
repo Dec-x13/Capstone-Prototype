@@ -53,7 +53,8 @@ def summary(slot: str) -> None:
     dropped = [("other people's messages", s["other people's messages dropped"]),
                ("photos, videos, stickers and files", s["skipped media"]),
                ("unsent", s["skipped unsent"]), ("calls", s["skipped call"]),
-               ("reactions and system notices", s["skipped other"])]
+               ("reactions and system notices", s["skipped other"]),
+               ("duplicates (same message seen twice)", s.get("duplicates removed", 0))]
     st.markdown("**Dropped before analysis**")
     facts([(label.capitalize(), f"{n:,}") for label, n in dropped])
     st.caption("No message text is shown on this page.")

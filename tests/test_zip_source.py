@@ -101,3 +101,19 @@ def test_system_lines_are_not_text(line):
 ])
 def test_ordinary_messages_stay_text(line):
     assert _parse_classic_message({"sender_name": "A", "timestamp_ms": 1, "content": line}).is_text
+
+
+def test_duplicates_across_zip_parts_are_removed(tmp_path):
+    """A5: the same thread file in two parts (or the same message twice) is counted once."""
+    src = USER_B
+    parts = make_zips(src, tmp_path / "parts", 2)
+    inbox = sorted((src / "your_facebook_activity" / "messages" / "inbox").iterdir())[0]
+    f = inbox / "message_1.json"
+    dup_name = f"your_facebook_activity/messages/e2ee_cutover/{inbox.name}/message_1.json"
+    with zipfile.ZipFile(parts[1], "a") as z:  # same thread again, under the e2ee_cutover folder
+        z.write(f, dup_name)
+    with_dup = load_owner_messages(tmp_path / "parts", OWNER_B)
+    plain = load_owner_messages(USER_B, OWNER_B)
+    assert with_dup.n_duplicates > 0
+    assert len(with_dup.df) == len(plain.df)
+    assert with_dup.summary()["duplicates removed"] == with_dup.n_duplicates

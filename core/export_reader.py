@@ -20,6 +20,7 @@ splits a large export into. Zips are read in place (core/zip_source.py); nothing
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import zipfile
@@ -324,6 +325,7 @@ class LoadResult:
     n_owner_skipped: int      # owner items without usable text (media, calls, unsent, ...)
     skipped_by_kind: dict = field(default_factory=dict)  # {"media": n, "unsent": n, "call": n, "other": n}
     source: str = "unzipped folder"
+    n_duplicates: int = 0     # identical messages seen twice (e.g. across zip parts, or e2ee overlap)
 
     def summary(self) -> dict:
         """Counts only, safe to display."""
@@ -335,6 +337,7 @@ class LoadResult:
             "messages kept": self.n_owner_text,
             "other people's messages dropped": self.n_other_dropped,
             "owner non-text items skipped": self.n_owner_skipped,
+            "duplicates removed": self.n_duplicates,
             **{f"skipped {k}": self.skipped_by_kind.get(k, 0) for k in ("media", "unsent", "call", "other")},
             "recipients": int(df["recipient_code"].nunique()) if len(df) else 0,
             "first message": df["ts"].min().strftime("%Y-%m-%d") if len(df) else "-",
@@ -376,4 +379,10 @@ def load_owner_messages(root: str | Path, owner: str, coder: RecipientCoder | No
     df = pd.DataFrame(rows, columns=["ts", "recipient_code", "thread_type", "text"])
     df["ts"] = pd.to_datetime(df["ts"], unit="ms", utc=True).dt.tz_convert(TIMEZONE)
     df = df.sort_values("ts", kind="stable").reset_index(drop=True)
-    return LoadResult(df, layouts, n_threads, len(df), n_other, n_skip, dict(skipped), source)
+    # The same message can appear twice: in two zip parts, or in e2ee_cutover and the secure-storage download.
+    # Match on recipient, timestamp and a hash of the text; keep the first.
+    digest = df["text"].map(lambda t: hashlib.sha256(t.encode("utf-8")).hexdigest())
+    dup = pd.DataFrame({"r": df["recipient_code"], "t": df["ts"], "h": digest}).duplicated()
+    n_dup = int(dup.sum())
+    df = df.loc[~dup].reset_index(drop=True)
+    return LoadResult(df, layouts, n_threads, len(df), n_other, n_skip, dict(skipped), source, n_dup)
