@@ -139,19 +139,27 @@ def test_check_window_card_and_masking(app):
     assert "Show this window's messages (masked)" in labels
 
 
-def test_simulation_side_by_side_and_run_again(app):
+def test_simulation_three_columns_run_again_and_run_20(app):
     goto(app, "Simulate")
+    t = text(app)
+    assert "If only the third column changes" in t
     click(app, label="Run simulation")
     t = text(app)
-    assert "Your own later messages" in t and "Inserted messages from user B" in t
-    assert t.count('class="bg-risk compact"') == 2 and "Simulated" in t
+    for title in ("Your own later messages", "Your own messages from another time, inserted", "Different writer (demo)"):
+        assert title in t
+    assert t.count('class="bg-risk compact"') == 3 and "Simulated" in t
+    assert "reported takeover" in t  # only in "none of it is a reported takeover"
     app.radio(key="sim_cond").set_value("takeover")
     app.run()
     click(app, label="Run simulation")
     seed = app.session_state["sim_seed"]
     click(app, label="Run again")
     assert app.session_state["sim_seed"] == seed + 1
-    assert "takeover timing" in text(app)
+    click(app, label="Run 20 times")
+    t = text(app)
+    assert "Demonstration on two people. Not a performance measure." in t
+    assert "Medium or High" in t and "of 20" in t
+    assert len(app.session_state["sim20"][1]) == 20
 
 
 def test_about_page(app):

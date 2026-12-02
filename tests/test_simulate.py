@@ -69,3 +69,41 @@ def test_takeover_timing_comes_from_config(prep_a, prep_b, monkeypatch):
     _, info = sim.build_simulated_timeline(prep_a, prep_b, 200, 0, 5, "takeover", seed=1)
     assert info.n_recipients == 3 and set(info.gaps_s) == {40}
     assert "Different writer (demo)" in info.describe()
+
+
+def test_self_insertion_uses_exactly_the_same_code_path(prep_a, prep_b, monkeypatch):
+    """B4: column 2 (owner's own messages from another time) and column 3 (user B) are inserted by the same function
+    with the same position, condition and seed; only the source of the messages differs."""
+    import core.simulate as sim
+    calls = []
+    real = sim.simulate
+
+    def spy(owner, other, at, b_start, k, n, condition="normal", seed=None, use_context=True):
+        calls.append((owner, other, at, k, n, condition, seed, use_context))
+        return real(owner, other, at, b_start, k, n, condition, seed, use_context)
+
+    monkeypatch.setattr(sim, "simulate", spy)
+    at = 300
+    self_start = sim.self_insertion_start(prep_a, at, 5, 100)
+    c = sim.compare_three(prep_a, prep_b, at, 0, self_start, 5, 100, "takeover", seed=3)
+    assert len(calls) == 2
+    (o1, src1, *rest1), (o2, src2, *rest2) = calls
+    assert o1 is prep_a and o2 is prep_a and src1 is prep_a and src2 is prep_b
+    assert rest1 == rest2
+    assert c.self_info.n_recipients == c.other_info.n_recipients  # same seed, same takeover timing draw
+    assert c.self_inserted.simulated and c.other_inserted.simulated and not c.own.simulated
+
+
+def test_self_insertion_window_comes_from_another_time(prep_a):
+    import random
+    from core.simulate import self_insertion_start
+    for seed in range(10):
+        s = self_insertion_start(prep_a, 300, 5, 100, random.Random(seed))
+        assert s + 5 <= 300 - 100 or s >= 305  # before the baseline, or after the checked window
+
+
+def test_repeat_three_returns_levels(prep_a, prep_b):
+    from core.simulate import repeat_three
+    from core.windows import valid_window_starts
+    rows = repeat_three(prep_a, prep_b, list(valid_window_starts(len(prep_a), 5, 100))[:-1], 5, 100, "normal", runs=3)
+    assert len(rows) == 3 and all(set(r) <= {"Low", "Medium", "High"} for r in rows)

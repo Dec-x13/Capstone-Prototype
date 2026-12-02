@@ -10,7 +10,7 @@
   :root { --bg-accent: #5FB8B3; --bg-sim: #E0A84A; }
 }
 .bg-header, .bg-pipeline, .bg-risk, .bg-facts, .bg-empty, .bg-reasons, .bg-summary-line, .bg-label, .bg-note,
-.bg-home, .bg-cards, .bg-idea, .bg-offline, .bg-stepbar, .bg-term, .bg-sec, .bg-qa {
+.bg-home, .bg-cards, .bg-idea, .bg-offline, .bg-stepbar, .bg-term, .bg-sec, .bg-qa, .bg-howto {
   --bg-text: currentColor;
   --bg-muted: color-mix(in srgb, currentColor 72%, transparent);
   --bg-rule: color-mix(in srgb, currentColor 28%, transparent);
@@ -113,3 +113,6 @@
 .bg-card-t { font-size: 20px; font-weight: 650; margin: .5rem 0 .1rem 0; }
 .bg-card-d { font-size: 17px; margin: 0; color: var(--bg-muted); }
 .bg-offline { font-size: 18px; font-weight: 600; margin-top: .8rem; }
+
+/* ---------- simulate (B4) */
+.bg-howto { font-size: 18px; margin: .6rem 0; padding: .5rem .9rem; border-left: 5px solid var(--bg-sim); }

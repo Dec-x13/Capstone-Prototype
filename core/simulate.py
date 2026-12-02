@@ -100,3 +100,48 @@ def simulate(owner: Prepared, other: Prepared, at: int, b_start: int, k: int, n:
     timeline, info = build_simulated_timeline(owner, other, at, b_start, k, condition, seed)
     res = evaluate(timeline, at, k, n, use_context=use_context, simulated=True, label=info.describe())
     return res, info
+
+
+def self_insertion_start(owner: Prepared, at: int, k: int, n: int, rng: random.Random | None = None) -> int:
+    """A window of the owner's OWN messages from another time: before the baseline if possible, else after the window.
+    Used for the self-insertion control (Revised3)."""
+    rng = rng or random.Random(0)
+    before = list(range(0, at - n - k + 1, k)) if at - n - k >= 0 else []  # ends before the baseline starts
+    after = list(range(at + k, len(owner) - k + 1, k))                    # starts after the checked window
+    pool = before or after or [0]
+    return rng.choice(pool)
+
+
+@dataclass
+class Comparison:
+    own: WindowResult           # 1. the owner's own later messages at this position (natural variation)
+    self_inserted: WindowResult  # 2. the owner's messages from another time, inserted (self-insertion control)
+    other_inserted: WindowResult  # 3. Different writer (demo): user B's messages inserted
+    self_info: SimulationInfo
+    other_info: SimulationInfo
+
+
+def compare_three(owner: Prepared, other: Prepared, at: int, b_start: int, self_start: int, k: int, n: int,
+                  condition: str = "normal", seed: int | None = None, use_context: bool = True) -> Comparison:
+    """The three Simulate columns. Columns 2 and 3 go through the SAME function, simulate(), with the same position,
+    condition and seed; only the source of the inserted messages differs (the owner, or user B)."""
+    own = evaluate(owner, at, k, n, use_context=use_context)
+    self_res, self_info = simulate(owner, owner, at, self_start, k, n, condition, seed, use_context)
+    other_res, other_info = simulate(owner, other, at, b_start, k, n, condition, seed, use_context)
+    return Comparison(own, self_res, other_res, self_info, other_info)
+
+
+def repeat_three(owner: Prepared, other: Prepared, starts: list[int], k: int, n: int, condition: str, runs: int = 20,
+                 seed: int = 0, use_context: bool = True, progress=None) -> list[tuple[str, str, str]]:
+    """Run the comparison at `runs` random positions; return the three levels per run."""
+    rng = random.Random(seed)
+    out = []
+    for i in range(runs):
+        at = rng.choice(starts)
+        b_start = rng.randrange(0, max(1, len(other) - k + 1))
+        self_start = self_insertion_start(owner, at, k, n, rng)
+        c = compare_three(owner, other, at, b_start, self_start, k, n, condition, rng.randrange(10_000), use_context)
+        out.append((c.own.level, c.self_inserted.level, c.other_inserted.level))
+        if progress:
+            progress(i + 1, runs)
+    return out
