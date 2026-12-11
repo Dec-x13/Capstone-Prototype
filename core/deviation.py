@@ -105,7 +105,11 @@ def choose_reference(baseline: Baseline, recipient: str | None, within: np.ndarr
     mask = np.ones(len(mains), dtype=bool) if within is None else within.copy()
     label = f"Whole baseline ({int(mask.sum())} windows)"
     matched, kind = False, ""
-    if recipient is not None:
+    if recipient is not None and recipient not in baseline.recipients:
+        # Table 4.7: a recipient never messaged before has no history of its own. The new-recipient feature counts
+        # it, and the whole baseline is the reference.
+        label += f" — {recipient} was never messaged in the baseline"
+    elif recipient is not None:
         same = (mains == recipient) & mask
         if same.sum() >= min_w:
             mask, matched, kind = same, True, "recipient"
@@ -117,7 +121,8 @@ def choose_reference(baseline: Baseline, recipient: str | None, within: np.ndarr
                 mask, matched, kind = same_t, True, "chat type"
                 label = f"Context-matched: {int(same_t.sum())} baseline windows of {chat_type} chats"
             else:
-                label += f" — only {int(same.sum())} windows to {recipient}, need {min_w} for context matching"
+                label += (f" — only {int(same.sum())} baseline windows to {recipient} or its kind of chat, and "
+                          f"{min_w} are needed to compare with them alone")
     ref = baseline.windows[mask]
     mean = ref.mean(skipna=True)
     std = ref.std(ddof=0, skipna=True).fillna(0.0).clip(lower=floor)

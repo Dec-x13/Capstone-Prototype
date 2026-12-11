@@ -41,6 +41,8 @@
             border: 2px solid currentColor; }
 .bg-label.synth { color: var(--bg-accent); }
 .bg-label.sim { color: var(--bg-sim); }
+.bg-label.limited { color: var(--bg-sim); vertical-align: middle; }
+.bg-history.bg-history { font-size: 18px; margin: .3rem 0 .6rem 0; }
 .bg-note.bg-note { font-size: 16px; color: var(--bg-muted); }
 
 /* ---------- risk result card: the one bold element */

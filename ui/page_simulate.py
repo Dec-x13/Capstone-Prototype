@@ -18,7 +18,7 @@ from core.simulate import compare_three, repeat_three, self_insertion_start
 from ui.components import LEVEL_SHAPE, badge, empty, md
 from ui.glossary import plot_sec, sec
 from ui.page_check import result_block
-from ui.state import prep, settings, ss, window_starts
+from ui.state import full_window_starts, prep, settings, ss
 from ui.theme import RISK_COLORS, colors, show
 
 CONDITIONS = {
@@ -52,7 +52,7 @@ def render(presenter: bool) -> None:
         empty(f"Load {missing} on the Load data page to run the simulation.")
         return
     k, n, ctx = settings()
-    at_options = [s for s in window_starts() if s + k <= len(pa)]
+    at_options = [s for s in full_window_starts() if s + k <= len(pa)]
     if not at_options or len(pb) < k:
         empty(f"Not enough messages for N = {n} and k = {k}. Lower N in the sidebar.")
         return

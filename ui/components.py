@@ -107,7 +107,7 @@ def top_reason(res: WindowResult) -> str:
     return r[0].upper() + r[1:]
 
 
-def risk_card(res: WindowResult, simulated: bool = False, compact: bool = False) -> None:
+def risk_card(res: WindowResult, simulated: bool = False, compact: bool = False, history=None) -> None:
     """Readable in three seconds (B7): level as word and shape, groups changed, top reason, what it was compared
     with. Details sit below the card."""
     dev, sc, level = res.deviation, res.score, res.level
@@ -118,11 +118,13 @@ def risk_card(res: WindowResult, simulated: bool = False, compact: bool = False)
                   f'{esc(GROUP_LABELS[g])}</span>' for g in GROUPS)
     sim = f'{badge("Simulated", "sim")} ' if simulated else ""
     action = (f'<p class="bg-action">{esc(ACTION)}</p>' if level != "Low" else "")
+    limited = (f' <span class="bg-label limited">{esc(history.headline())}</span>'
+               if history is not None and history.kind == "limited" else "")
     md(f'''
 <section class="bg-risk{' compact' if compact else ''}" style="--bg-risk:{color}" role="group" aria-label="Risk result: {esc(level)}">
   <div class="bg-l1">{sim}<span class="bg-shape" aria-hidden="true">{LEVEL_SHAPE[level]}</span>
     <span class="bg-level">{esc(level)}</span><span class="bg-meter" aria-hidden="true">{segs}</span>
-    <span class="bg-chip">{esc(LEVEL_PHRASE[level])}</span> {sec("Section 4.2.2")}</div>
+    <span class="bg-chip">{esc(LEVEL_PHRASE[level])}</span>{limited} {sec("Section 4.2.2")}</div>
   <div class="bg-l2"><p class="bg-agree">{dev.agreement} of 6 {term("group", "behavior groups")} changed</p>
     <div class="bg-groups">{sqs}</div></div>
   <p class="bg-l3">{esc(top_reason(res))}</p>
@@ -142,10 +144,20 @@ def card_details(res: WindowResult) -> None:
        f'{term("cutoff", "Prototype cutoffs")}, not the validated thresholds of Section 4.2.2.</p>')
 
 
+def reference_line(res: WindowResult) -> str:
+    """What the window was compared with, in the explanation text (Table 4.7), not only on the card."""
+    ref = res.deviation.reference
+    if ref.context_matched:
+        return f"Compared with {compared_with(res)}: {ref.label.split(': ', 1)[-1]}."
+    detail = ref.label.split(" — ", 1)[1] if " — " in ref.label else ""
+    return ("Compared with the whole baseline" + (f": {detail}." if detail else "."))
+
+
 def reasons(res: WindowResult) -> None:
     """Feature-level reasons. The agreement and habits-vs-length lines (last two) are on the card."""
     items = res.reasons[:-2] or ["No single feature moved beyond its group's cutoff."]
-    md('<ul class="bg-reasons">' + "".join(f"<li>{esc(r)}</li>" for r in items) + "</ul>")
+    md('<ul class="bg-reasons">' + "".join(f"<li>{esc(r)}</li>" for r in items) + "</ul>"
+       f'<p class="bg-note bg-ref-line">{esc(reference_line(res))}</p>')
 
 
 def group_chart(res: WindowResult) -> go.Figure:

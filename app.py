@@ -34,7 +34,9 @@ with st.sidebar:
     if not presenter:
         st.markdown("**Settings**")
         ss["k"] = st.select_slider("Window size k (messages)", options=cfg("windows", "k_options"), value=ss["k"])
-        ss["n"] = st.select_slider("Baseline size N (messages)", options=cfg("windows", "n_options"), value=ss["n"])
+        n_opts = [x for x in cfg("windows", "n_options") if x >= cfg("history", "minimum_messages")]
+        ss["n"] = st.select_slider("Baseline size N (messages)", options=n_opts,
+                                   value=ss["n"] if ss["n"] in n_opts else n_opts[0])
         ss["ctx"] = st.toggle("Context-matched baseline when possible", value=ss["ctx"],
                               help=f"Compare only with baseline windows to the same recipient (or the same kind of "
                                    f"chat) when there are at least {cfg('deviation', 'context_min_windows')} of them.")

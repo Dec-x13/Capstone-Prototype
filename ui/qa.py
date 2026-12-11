@@ -22,11 +22,16 @@ QA = {
         ("What if I'm just tired or traveling?", "It compares with a context-matched baseline when it can, and "
                                                  "several behavior groups must change before the level is High."),
         ("Is High proof?", "No. It is a reason to verify, for example by asking the owner through another channel."),
+        ("What if someone has very few messages?",
+         "With fewer than 50 messages before the window there is no baseline and no behavioral risk level; only the "
+         "content indicators run. From 50 up to the recommended size, the level is shown with a Limited history tag. "
+         "With fewer than 10 earlier windows to the same person or kind of chat, or a person never messaged before, "
+         "the whole baseline is used, and the explanation says so (Table 4.7)."),
     ],
     "Simulate": [
         ("Why simulate?", "Real takeovers are rare and private. The study's scenarios are reported, staged and "
-                          "imitation takeovers (Section 4.1.3, Table 4.3); this page is a demonstration with a different "
-                          "writer."),
+                          "imitation takeovers (Section 4.1.3, Table 4.3); this page is a "
+                          "demonstration with a different writer."),
         ("Doesn't insertion leave traces?", "See the self-insertion column: the owner's own messages inserted the "
                                             "same way should stay mostly Low."),
     ],

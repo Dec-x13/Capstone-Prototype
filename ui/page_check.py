@@ -7,19 +7,22 @@ import pandas as pd
 import streamlit as st
 
 from core.anonymize import mask
+from core.content import content_indicators, fired
 from core.features import FEATURES, GROUP_LABELS, Prepared, prepare_messages
 from core.pipeline import WindowResult, evaluate
 from ui.components import card_details, empty, esc, group_chart, md, reasons, risk_card, timeline_chart
-from ui.glossary import term
-from ui.state import cached_eval, prep, settings, ss, window_starts, window_text
+from ui.glossary import sec, term
+from ui.state import cached_eval, history_at, prep, settings, ss, window_starts, window_text
 from ui.theme import show
 
 
 def result_block(res: WindowResult, key: str, simulated: bool = False, presenter: bool = False,
-                 compact: bool = False) -> None:
+                 compact: bool = False, history=None) -> None:
     """Risk card, reasons and group chart. Used by this page and the Simulate page."""
     with st.container(key=f"hl_card_{key}"):
-        risk_card(res, simulated=simulated, compact=compact)
+        risk_card(res, simulated=simulated, compact=compact, history=history)
+    if history is not None and history.kind == "limited":
+        md(f'<p class="bg-history">{esc(history.explanation())}</p>')
     card_details(res)
     st.markdown("**Why this looks unusual for this user**" if res.level != "Low"
                 else "**What changed, if anything**")
@@ -47,7 +50,7 @@ def render(presenter: bool) -> None:
     starts = window_starts()
     k, n, _ = settings()
     if not starts:
-        empty(f"User A has too few messages for N = {n} and k = {k}. Lower N in the sidebar or load more data.")
+        empty(f"User A has fewer than k = {k} messages. Load more data.")
         return
     mode = "Pick from the timeline"
     if not presenter:
@@ -72,6 +75,10 @@ def render(presenter: bool) -> None:
     no = st.slider("Window number (later = more recent)", 1, len(starts), default_no, key="win_idx")
     start = starts[no - 1]
     ss["sel_start"] = start
+    history = history_at(start)
+    if not history.has_risk_level:
+        too_little_history(history, no, len(starts), window_text(start, k))
+        return
     with st.spinner(f"Scoring this window against the baseline windows..."):
         res = cached_eval(start)
     show(timeline_chart(p.table, res.split.baseline, res.split.window), "timeline")
@@ -79,8 +86,24 @@ def render(presenter: bool) -> None:
     md(f'<p class="bg-summary-line"><b>{term("window", "Window")} {no} of {len(starts)}</b> · '
        f'{t.iloc[0]:%b %d, %Y %H:%M} to {t.iloc[-1]:%H:%M} · {len(t)} messages · mostly {esc(res.window_mix)} · '
        f'{term("risk")} below</p>')
-    result_block(res, "check", presenter=presenter)
+    result_block(res, "check", presenter=presenter, history=history)
     masked_preview(window_text(start, k))
+
+
+def too_little_history(history, no: int, total: int, rows: pd.DataFrame) -> None:
+    """Table 4.7: fewer than the minimum messages before the window. No baseline and no behavioral risk level; the
+    content indicators still run, because they need no history. Only indicator names are shown, never text."""
+    with st.container(key="hl_card_check"):
+        md(f'<section class="bg-risk" style="--bg-risk:#6B6B6B" role="group" aria-label="No behavioral risk level">'
+           f'<div class="bg-l1"><span class="bg-level">{esc(history.headline())}</span> {sec("Table 4.7")}</div>'
+           f'<p class="bg-l3">{esc(history.explanation())} No baseline and no behavioral risk level.</p></section>')
+    md(f'<p class="bg-summary-line"><b>{term("window", "Window")} {no} of {total}</b> · {len(rows)} messages</p>')
+    st.markdown("**Content-only check: no history needed**")
+    hits = fired(content_indicators(rows["text"]))
+    md('<p class="bg-note">' + ("Content indicators found: " + esc(", ".join(hits)) if hits
+                                else "No content indicators found in this window.")
+       + " Keyword and pattern rules, a prototype (Table 4.4).</p>")
+    masked_preview(rows)
 
 
 def paste(p: Prepared) -> None:

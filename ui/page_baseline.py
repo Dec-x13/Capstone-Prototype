@@ -9,7 +9,7 @@ from core.explain import fmt_hour
 from core.features import LAUGH_STYLES
 from ui.components import active_span, bubble_phrase, empty, facts, md
 from ui.glossary import definition, plot_sec, sec, term
-from ui.state import cached_eval, prep, selected_start, settings, ss
+from ui.state import cached_eval, history_at, prep, selected_start, settings, ss
 from ui.theme import LANG_COLORS, colors, show
 
 
@@ -20,10 +20,15 @@ def render() -> None:
     start = selected_start()
     k, n, _ = settings()
     if start is None:
-        empty(f"User A has too few messages for N = {n} and k = {k}. Lower N in the sidebar or load more data.")
+        empty(f"User A has fewer than k = {k} messages. Load more data.")
         return
-    with st.spinner(f"Building the baseline from the {n} messages before the window..."):
+    history = history_at(start)
+    if not history.has_risk_level:  # Table 4.7: no baseline below the minimum
+        empty(f"{history.headline()}. {history.explanation()} The content indicators still run on Check a window.")
+        return
+    with st.spinner(f"Building the baseline from the {min(n, start)} messages before the window..."):
         res = cached_eval(start)
+    n = res.split.n  # all of the history when there is less than N
     b = res.baseline
     bm = b.messages
     c = colors()

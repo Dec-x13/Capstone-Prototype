@@ -58,3 +58,8 @@ min_holdout_windows = 10        # fewer held-out windows than this: calibrate on
 medium_percentile = 95
 high_percentile = 99
 high_min_agreement = 2          # High also requires at least this many behaviour groups changed
+
+[history]
+# Table 4.7: what the system does with little message history before a window.
+minimum_messages = 50           # fewer: no baseline and no behavioral risk level (content indicators only)
+recommended_messages = 200   # provisional: Experiment 2 sets this (smallest N whose PR-AUC is within the 95% bootstrap CI of N = 200)

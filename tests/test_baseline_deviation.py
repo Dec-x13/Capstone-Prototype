@@ -70,7 +70,7 @@ def test_context_matching_switch(prep_a):
     if counts[rare] < 10:
         ref2 = choose_reference(b, rare)
         assert not ref2.context_matched and ref2.rows.all()
-        assert "need 10" in ref2.label
+        assert "10 are needed" in ref2.label
 
 
 def test_baseline_matrix(prep_a):
@@ -102,9 +102,19 @@ def test_context_match_falls_back_to_chat_type(prep_a):
     b = build_baseline(prep_a, make_split(len(prep_a), 200, 5, 100))
     types = set(b.window_main_type)
     assert types == {"one-to-one", "group"}
-    ref = choose_reference(b, "no-such-recipient", chat_type="group")
+    counts = pd.Series(b.window_main_recipient).value_counts()
+    rare = next(r for r in b.recipients if counts.get(r, 0) < 10)  # messaged in the baseline, but rarely
+    ref = choose_reference(b, rare, chat_type="group")
     n_group = sum(t == "group" for t in b.window_main_type)
     if n_group >= 10:
         assert ref.match_kind == "chat type" and ref.rows.sum() == n_group
-    whole = choose_reference(b, "no-such-recipient", chat_type=None)
+    whole = choose_reference(b, rare, chat_type=None)
     assert whole.match_kind == "" and not whole.context_matched
+
+
+def test_never_messaged_recipient_uses_whole_baseline(prep_a):
+    """Dec 15 A3 (Table 4.7): a recipient never messaged before gets the whole baseline, said plainly."""
+    b = build_baseline(prep_a, make_split(len(prep_a), 200, 5, 100))
+    ref = choose_reference(b, "R999", chat_type="group")
+    assert not ref.context_matched and ref.match_kind == "" and ref.rows.all()
+    assert "R999 was never messaged in the baseline" in ref.label

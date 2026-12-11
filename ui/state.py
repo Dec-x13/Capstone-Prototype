@@ -8,6 +8,7 @@ from core.config import cfg
 from core.export_reader import load_owner_messages
 from core.features import Prepared, prepare_messages
 from core.pipeline import WindowResult, evaluate
+from core.history import baseline_size, check_starts, history_state
 from core.windows import valid_window_starts
 
 ss = st.session_state
@@ -86,9 +87,22 @@ def window_text(start: int, k: int):
 
 
 def window_starts() -> list[int]:
+    """Windows offered on Check a window and Your baseline. Owners with less than N messages still get windows,
+    so the Table 4.7 states can be shown (core/history.py)."""
+    p = prep("A")
+    k, n, _ = settings()
+    return check_starts(len(p), k, n) if p is not None else []
+
+
+def full_window_starts() -> list[int]:
+    """Windows with a full N-message baseline before them (the Simulate page inserts after a full baseline)."""
     p = prep("A")
     k, n, _ = settings()
     return list(valid_window_starts(len(p), k, n)) if p is not None else []
+
+
+def history_at(start: int):
+    return history_state(start)
 
 
 def selected_start() -> int | None:
@@ -101,7 +115,8 @@ def selected_start() -> int | None:
 
 def cached_eval(start: int) -> WindowResult:
     k, n, ctx = settings()
-    key = (start, k, n, ctx, ss.get("chat_filter"))
+    n_used = baseline_size(start, n)  # all of the history when there is less than N (Table 4.7)
+    key = (start, k, n_used, ctx, ss.get("chat_filter"))
     if key not in ss["results"]:
-        ss["results"][key] = evaluate(prep("A"), start, k, n, use_context=ctx)
+        ss["results"][key] = evaluate(prep("A"), start, k, n_used, use_context=ctx)
     return ss["results"][key]

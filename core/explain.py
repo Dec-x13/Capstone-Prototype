@@ -89,7 +89,9 @@ def phrase(feature: str, dev: Deviation, win: Prepared, baseline: Baseline) -> s
             return None
         mins = max((t["ts"].iloc[-1] - t["ts"].iloc[0]).total_seconds() / 60, 1)
         span = f"within {mins:.0f} minutes" if mins < 120 else "in one window"
-        return f"messages to {len(new)} new recipient{'s' if len(new) > 1 else ''} {span}"
+        who = "person" if len(new) == 1 else "people"
+        return (f"messages to {len(new)} new recipient{'s' if len(new) > 1 else ''} ({who} never messaged in the "
+                f"baseline) {span}")
     if feature == "distinct_recipients":
         return (f"messages to {x:.0f} different people in one window (usually about {m:.0f})" if up
                 else f"fewer recipients than usual ({x:.0f}, usually about {m:.0f})")
