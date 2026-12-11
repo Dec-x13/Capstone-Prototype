@@ -66,10 +66,10 @@ def test_dataframe_has_only_allowed_columns_and_no_extra_fields(export):
     res = load_owner_messages(export, OWNER)
     assert list(res.df.columns) == DF_COLUMNS
     assert len(res.df) > 100
-    _no_secrets(res.df.to_json(), "the dataframe")
+    _no_secrets(res.df.to_json(date_format="iso"), "the dataframe")
     prep = prepare_messages(res.df)
     assert "text" not in prep.table.columns
-    _no_secrets(prep.table.to_json(), "the prepared features")
+    _no_secrets(prep.table.to_json(date_format="iso"), "the prepared features")
     _no_secrets(repr(res.summary()), "the load summary")
 
 
