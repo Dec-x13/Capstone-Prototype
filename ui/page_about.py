@@ -56,13 +56,16 @@ def render() -> None:
     lim = st.container(key="hl_limits")
     lim.subheader("Limitations")
     lim.markdown(f"""
-- This is a **feasibility demo** on the two researchers' own exports and a synthetic sample. It reports
-  **no performance figures**.
+- **This demo uses only the two researchers' own Messenger exports (Section 4.2.3).** It is a feasibility demo,
+  not an evaluation, and it reports **no performance figures**. The synthetic sample is a fallback and is always
+  labeled.
 - **A change is a risk signal, not proof.** New topics, new group chats, being in a hurry, or a friend typing with
   permission can all look unusual.
-- **Word lists are preliminary.** Native speakers will expand and check them, and the tagger will be checked
-  against 504 hand-labeled words, 84 from each language combination (Section 4.2.1).
-- **Cutoffs are prototype cutoffs**, not the validated thresholds of Section 4.2.2, which will be set on
-  validation data later.
+- **Word lists are preliminary.** Native speakers will expand and check them. The tagger will be checked against
+  504 hand-labeled words, 84 from each language combination (Section 4.2.1).
+- **Cutoffs are prototype cutoffs.** The study sets risk levels on validation data: High at precision 0.90,
+  Medium at 0.70 (Section 4.2.2).
+- **Users with fewer than {cfg('history', 'minimum_messages')} messages get no behavioral risk level (Table 4.7).**
+  Only the content indicators run for them.
 - The thesis will compare the Isolation Forest with an Extended Isolation Forest and a One-Class SVM.
 """)

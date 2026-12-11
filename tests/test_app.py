@@ -463,3 +463,16 @@ def test_presenter_sample_banner_on_every_page():
     presenter_on(at, False)
     assert SAMPLE_BANNER not in text(at)  # outside presenter mode the usual synthetic label is enough
     assert SYNTH in text(at)
+
+
+# ----------------------------------------------------------------------------- Dec 15 A4: About limitations
+def test_about_limitations_match_revised5():
+    at = new_app(page="About")
+    t = text(at)
+    for s in ("This demo uses only the two researchers' own Messenger exports (Section 4.2.3).",
+              "The tagger will be checked against 504 hand-labeled words, 84 from each language combination "
+              "(Section 4.2.1).",
+              "Cutoffs are prototype cutoffs. The study sets risk levels on validation data: High at precision 0.90, "
+              "Medium at 0.70 (Section 4.2.2).",
+              "Users with fewer than 50 messages get no behavioral risk level (Table 4.7)."):
+        assert " ".join(s.split()) in " ".join(t.replace("**", "").split()), s
