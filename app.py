@@ -13,7 +13,8 @@ from core.config import cfg
 from ui import (page_about, page_baseline, page_check, page_content, page_donate, page_home, page_load,
                 page_simulate, page_words)
 from ui import glossary, guided, qa, simple, startup
-from ui.components import CUTOFF_NOTE, PAGES, SYNTH_LABEL, badge, header, md, pipeline_strip
+from ui.components import (CUTOFF_NOTE, PRESENTER_HIDDEN, SAMPLE_BANNER, SYNTH_LABEL, badge, header, md,
+                           pipeline_strip, visible_pages)
 from ui.state import CHAT_FILTERS, any_synthetic, init, reset, ss
 from ui.theme import inject
 
@@ -24,8 +25,11 @@ init()
 # ----------------------------------------------------------------------------- sidebar
 with st.sidebar:
     st.markdown("### BehaviorGuard")
-    ss["presenter"] = st.toggle("Presenter mode", value=ss["presenter"],
-                                help="Larger type, hides advanced controls. Keeps the labels and disclaimers.")
+    ss.setdefault("presenter_w", ss["presenter"])  # a keyed toggle keeps its state when switched on and off
+    ss["presenter"] = st.toggle("Presenter mode", key="presenter_w",
+                                help="Larger type and only the Table 4.8 demo (Section 4.2.3): hides advanced "
+                                     "controls, Content + behavior, Word lists and Run 20 times. Keeps the labels "
+                                     "and disclaimers.")
     presenter = ss["presenter"]
     if not presenter:
         st.markdown("**Settings**")
@@ -43,7 +47,8 @@ with st.sidebar:
     if any_synthetic():
         md(badge(SYNTH_LABEL, "synth"))
     guided_on = st.toggle("Guided demo", key="guided", on_change=guided.start,
-                          help="Seven steps with Back and Next; each answers one question the panel may ask.")
+                          help=f"{len(guided.steps(presenter))} steps with Back and Next; each answers one question "
+                               "the panel may ask.")
     st.button("Reset", on_click=reset, use_container_width=True)
     startup.sample_button("side_sample")
     if not presenter:
@@ -58,8 +63,16 @@ with st.sidebar:
 inject(presenter)
 glossary.new_page()
 
+
+def sample_banner() -> None:
+    """Presenter mode with the sample loaded: say so on every page (Section 4.2.3 demo uses real exports only)."""
+    if presenter and any_synthetic():
+        md(f'<div class="bg-sample-banner" role="note"><p>{SAMPLE_BANNER}</p></div>')
+
+
 if donate_mode:
     header(True)
+    sample_banner()
     page_donate.render()
     page_donate.render_second_check()
     st.caption(CUTOFF_NOTE)
@@ -67,6 +80,12 @@ if donate_mode:
 
 # ----------------------------------------------------------------------------- navigation + header
 header(any_synthetic())
+sample_banner()
+PAGES = visible_pages(presenter)
+if presenter and (ss["page"] in PRESENTER_HIDDEN or ss["page"] == "Everyday view"):
+    ss["page"] = "Home"  # pages outside Table 4.8 are not shown in presenter mode
+if "nav_w" in ss and ss["nav_w"] is not None and ss["nav_w"] not in PAGES:
+    ss.pop("nav_w")
 if ss["page"] in PAGES or "nav_w" not in ss:
     choice = st.segmented_control("Page", PAGES, default=ss["page"] if ss["page"] in PAGES else None, key="nav_w",
                                   label_visibility="collapsed")

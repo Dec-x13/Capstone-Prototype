@@ -135,3 +135,8 @@
 .bg-step-n.bg-step-n { font-size: 20px; font-weight: 700; margin: 0; }
 .bg-step-a.bg-step-a { font-size: 18px; margin: .2rem 0 0 0; }
 .bg-ready.bg-ready { color: #2F6B3F; font-weight: 700; margin: .3rem 0 0 0; }
+
+/* ---------- presenter mode with the sample (A2, Dec 15): banner on every page */
+.bg-sample-banner { border: 2px solid var(--bg-sim); background: color-mix(in srgb, var(--bg-sim) 10%, transparent);
+  padding: .45rem .9rem; margin: .2rem 0 .5rem 0; }
+.bg-sample-banner p.bg-sample-banner-p, .bg-sample-banner.bg-sample-banner p { font-size: 20px; font-weight: 700; margin: 0; }

@@ -20,6 +20,14 @@ STAGES = ["Export reader", "Language tagger", "Feature extractor", "Baseline bui
           "Explanation generator", "Interface"]
 PAGES = ["Home", "Load data", "Your baseline", "Check a window", "Simulate", "Content + behavior", "Word lists",
          "About"]
+# Presenter mode follows Section 4.2.3: the demo shows only the Table 4.8 pipeline on the researchers' own exports.
+# These pages use invented users or go beyond Table 4.8, so they are hidden there.
+PRESENTER_HIDDEN = ("Content + behavior", "Word lists")
+SAMPLE_BANNER = "Invented sample users. No real person's data."
+
+
+def visible_pages(presenter: bool) -> list[str]:
+    return [p for p in PAGES if not (presenter and p in PRESENTER_HIDDEN)]
 PAGE_STAGES = {
     "Home": set(),
     "Load data": {"Export reader"},

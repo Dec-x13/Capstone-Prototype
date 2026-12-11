@@ -400,3 +400,66 @@ def test_how_to_read_line_follows_timing():
     at.radio(key="sim_cond").set_value("takeover")
     at.run()
     assert "column 2 can change too" in text(at)
+
+
+# ----------------------------------------------------------------------------- Dec 15 A2: presenter mode (4.2.3)
+def nav_options(at):
+    return [o.content for o in at.get("button_group")[0].proto.options]
+
+
+def presenter_on(at, value=True):
+    at.toggle[0].set_value(value)  # the first toggle is Presenter mode
+    at.run()
+    assert not at.exception
+
+
+def test_presenter_mode_hides_pages_outside_table_4_8():
+    from ui.components import PAGES
+    at = new_app(page="Word lists")
+    assert nav_options(at) == PAGES
+    presenter_on(at)
+    assert nav_options(at) == ["Home", "Load data", "Your baseline", "Check a window", "Simulate", "About"]
+    assert at.session_state["page"] == "Home"  # a hidden page falls back to Home
+    presenter_on(at, False)
+    assert nav_options(at) == PAGES
+
+
+def test_presenter_guided_demo_has_six_steps_and_no_everyday_link():
+    at = new_app(page=None)
+    presenter_on(at)
+    at.toggle(key="guided").set_value(True)
+    at.run()
+    assert "Step 1 of 6" in text(at)
+    click(at, key="side_sample")
+    pages = ["Home", "Load data", "Your baseline", "Check a window", "Simulate", "About"]
+    for i in range(2, 7):
+        click(at, key="guide_next")
+        assert at.session_state["page"] == pages[i - 1]
+        assert f"Step {i} of 6" in text(at)
+    assert "guide_simple" not in [b.key for b in at.button]
+    assert "Show the everyday-user version" not in [b.label for b in at.button]
+
+
+def test_presenter_simulate_has_no_run_20_times():
+    at = new_app(page=None)
+    click(at, key="side_sample")
+    goto(at, "Simulate")
+    assert "Run 20 times" in [b.label for b in at.button]
+    presenter_on(at)
+    goto(at, "Simulate")
+    labels = [b.label for b in at.button]
+    assert "Run simulation" in labels and "Run again" in labels and "Run 20 times" not in labels
+
+
+def test_presenter_sample_banner_on_every_page():
+    from ui.components import SAMPLE_BANNER, visible_pages
+    at = new_app(page=None)
+    presenter_on(at)
+    assert SAMPLE_BANNER not in text(at)  # nothing loaded yet
+    click(at, key="side_sample")
+    for page in visible_pages(True):
+        goto(at, page)
+        assert SAMPLE_BANNER in text(at), page
+    presenter_on(at, False)
+    assert SAMPLE_BANNER not in text(at)  # outside presenter mode the usual synthetic label is enough
+    assert SYNTH in text(at)

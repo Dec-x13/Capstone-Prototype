@@ -72,8 +72,10 @@ def render(presenter: bool) -> None:
     run = b1.button("Run simulation", type="primary", use_container_width=True)
     again = b2.button("Run again", use_container_width=True, disabled=cond != "takeover",
                       help="Draws new random recipients, gaps and hour for takeover timing.")
-    many = b3.button(f"Run {RUNS} times", use_container_width=True,
-                     help=f"Repeats the comparison at {RUNS} random positions.")
+    # Presenter mode follows Section 4.2.3: no performance figures are drawn from the demo, and a count out of 20
+    # reads like one, so the repeated run is only offered outside presenter mode.
+    many = False if presenter else b3.button(f"Run {RUNS} times", use_container_width=True,
+                                             help=f"Repeats the comparison at {RUNS} random positions.")
     if again:
         ss["sim_seed"] = int(ss["sim_seed"]) + 1
     if run or again:
@@ -89,7 +91,7 @@ def render(presenter: bool) -> None:
 
     md(f'<p class="bg-howto"><b>How to read this:</b> '
        f'{HOW_TO_READ if cond == "normal" else HOW_TO_READ_TAKEOVER}</p>')
-    if "sim20" in ss:
+    if "sim20" in ss and not presenter:
         repeat_strips(*ss["sim20"])
     if "sim3" not in ss:
         empty("Choose a timing condition and press Run simulation.")
