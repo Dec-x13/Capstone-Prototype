@@ -63,8 +63,8 @@ def render() -> None:
   permission can all look unusual.
 - **Word lists are preliminary.** Native speakers will expand and check them. The tagger will be checked against
   504 hand-labeled words, 84 from each language combination (Section 4.2.1).
-- **Cutoffs are prototype cutoffs.** The study sets risk levels on validation data: High at precision 0.90,
-  Medium at 0.70 (Section 4.2.2).
+- **Cutoffs are prototype cutoffs.** The study sets risk levels on validation data:
+  High at precision 0.90, Medium at 0.70 (Section 4.2.2).
 - **Users with fewer than {cfg('history', 'minimum_messages')} messages get no behavioral risk level (Table 4.7).**
   Only the content indicators run for them.
 - The thesis will compare the Isolation Forest with an Extended Isolation Forest and a One-Class SVM.

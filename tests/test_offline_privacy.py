@@ -34,12 +34,15 @@ def test_streamlit_offline_config():
 def test_no_performance_claims_in_docs_and_ui():
     banned = re.compile(r"\b(accuracy|precision|recall|F1|detects \d+%|hacked|scammer|proves)\b", re.IGNORECASE)
     allowed_context = re.compile(r"(no|not|never|without)[^.\n]{0,60}$", re.IGNORECASE)
-    for name in ("README.md", "DEMO.md", "app.py", "simple_app.py", "ui/simple.py"):
+    # The one allowed use: Section 4.2.2's rule for how the study WILL set risk levels on validation data
+    # ("High at precision 0.90, Medium at 0.70"). It is a planned threshold rule, not a result of this prototype.
+    planned_rule = "High at precision 0.90, Medium at 0.70"
+    for name in ("README.md", "DEMO.md", "app.py", "simple_app.py", "ui/simple.py", "ui/page_about.py"):
         p = ROOT / name
         if not p.exists():
             continue
         for line in p.read_text(encoding="utf-8").splitlines():
-            m = banned.search(line)
+            m = banned.search(line.replace(planned_rule, ""))
             if m:
                 # allowed only when negated, e.g. "no accuracy figures"
                 assert allowed_context.search(line[:m.start()]), f"{name}: {line.strip()}"

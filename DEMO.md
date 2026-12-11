@@ -75,8 +75,8 @@ the sample.
 Scroll to **Limitations**.
 > "This demo uses only our own two exports (Section 4.2.3). It gives no performance figures. A change is a reason
 > to verify, not proof. The tagger will be checked against 504 hand-labeled words, 84 from each language
-> combination. The Low, Medium and High lines are prototype cutoffs; the study sets them on validation data, High at
-> precision 0.90 and Medium at 0.70. And with fewer than 50 messages there is no behavioral risk level."
+> combination. The Low, Medium and High lines are prototype cutoffs; the study sets them on validation data:
+> High at precision 0.90, Medium at 0.70. And with fewer than 50 messages there is no behavioral risk level."
 
 **Fallback:** read the Limitations bullets aloud.
 
