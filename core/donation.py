@@ -12,6 +12,9 @@ Steps (enforced here, shown by the Donate page):
      No thread name, donor name, owner name or timestamps.
 
 A researcher then opens the file for a SECOND CHECK (second_check), can redact more, and marks it checked.
+
+Donated messages are used only if the ethics committee approves a waiver and the account owner gives permission
+(Revised5). The donor must tick that the owner gave permission; the file records only that it was ticked.
 """
 from __future__ import annotations
 
@@ -23,12 +26,16 @@ from .anonymize import mask
 from .export_reader import iter_threads, resolve_root
 
 FORMAT = "behaviorguard-donation-1"
+USE_NOTE = ("Donated messages are used only if the ethics committee approves a waiver and the account owner gives "
+            "permission.")
+PERMISSION_LABEL = "The account owner gave permission for this donation."
 CONFIRMATIONS = {
     "owner_told_me": "The account owner told me it was not them",
     "owner_posted_warning": "The account owner posted a warning that their account was used by someone else",
     "owner_recovered_account": "The account owner said they recovered their account",
 }
-ALLOWED_KEYS = {"format", "confirmation", "messages", "n_messages", "redactions", "checked", "second_check"}
+ALLOWED_KEYS = {"format", "confirmation", "owner_permission", "messages", "n_messages", "redactions", "checked",
+                "second_check"}
 MESSAGE_KEYS = {"text", "gap_s"}
 _CAP_WORD = re.compile(r"\b[A-ZÑ][a-zñ]{2,}\b")
 
@@ -123,11 +130,13 @@ def name_parts(participants) -> list[str]:
 
 
 def build_donation(messages: list[ChatMessage], selected: list[int], confirmation: str | None,
-                   participants, marked_names=(), marked_places=()) -> dict:
-    """The donation document. Raises ValueError if no method is chosen, nothing is selected, or a donor's own
-    message is selected."""
+                   participants, marked_names=(), marked_places=(), owner_permission: bool = False) -> dict:
+    """The donation document. Raises ValueError if no method is chosen, the owner's permission is not ticked,
+    nothing is selected, or a donor's own message is selected."""
     if confirmation not in CONFIRMATIONS:
         raise ValueError("Choose how the takeover was confirmed. Nothing is saved without it.")
+    if owner_permission is not True:
+        raise ValueError("Tick that the account owner gave permission. Nothing is saved without it.")
     chosen = [m for m in messages if m.index in set(selected)]
     if not chosen:
         raise ValueError("Select at least one message.")
@@ -140,7 +149,8 @@ def build_donation(messages: list[ChatMessage], selected: list[int], confirmatio
         gap = None if prev is None else int(round((m.ts_ms - prev) / 1000))
         out.append({"text": redact(m.text, names, marked_places), "gap_s": gap})
         prev = m.ts_ms
-    return {"format": FORMAT, "confirmation": confirmation, "n_messages": len(out), "messages": out,
+    return {"format": FORMAT, "confirmation": confirmation, "owner_permission": True,  # only that it was ticked
+            "n_messages": len(out), "messages": out,
             "redactions": {"names": len(set(names)), "places": len(set(marked_places))},
             "checked": False}
 
@@ -155,6 +165,8 @@ def verify_donation(doc: dict) -> list[str]:
         problems.append(f"fields that are not allowed: {sorted(extra)}")
     if doc.get("confirmation") not in CONFIRMATIONS:
         problems.append("missing or unknown confirmation method")
+    if doc.get("owner_permission") is not True:
+        problems.append("the account owner's permission is not recorded")
     msgs = doc.get("messages") or []
     if not msgs:
         problems.append("no messages")

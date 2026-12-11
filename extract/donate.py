@@ -1,5 +1,7 @@
 """Donation files (manuscript Section 4.3.2), offline.
 
+Donated messages are used only if the ethics committee approves a waiver and the account owner gives permission.
+
 Donors choose and redact their messages in the app (run_demo.bat, sidebar: Donation tool), which saves donation.json.
 This script is for the researcher's side:
 

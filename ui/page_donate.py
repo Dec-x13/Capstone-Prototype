@@ -10,10 +10,11 @@ import pandas as pd
 import streamlit as st
 
 from core.config import SAMPLE_DIR
-from core.donation import (CONFIRMATIONS, build_donation, capitalized_words, chat_messages, donor_chats, name_parts,
+from core.donation import (CONFIRMATIONS, PERMISSION_LABEL, USE_NOTE, build_donation, capitalized_words, chat_messages,
+                           donor_chats, name_parts,
                            redact, second_check, verify_donation)
 from core.export_reader import UnknownLayoutError, detect_layouts, suggest_owner
-from ui.components import SYNTH_LABEL, badge, empty, md
+from ui.components import SYNTH_LABEL, badge, empty, esc, md
 from ui.state import ss
 
 SAMPLE = SAMPLE_DIR / "donor"
@@ -30,6 +31,7 @@ def render() -> None:
     st.markdown("Use this if a friend's account sent you messages that the friend later said were **not from them**. "
                 "You pick only those messages. Names, numbers, links and dates are removed before anything is saved. "
                 "Nothing leaves this computer unless you save the file and hand it over.")
+    md(f'<p class="bg-note">{esc(USE_NOTE)}</p>')
     src = st.radio("Messages from", SOURCES, key="d_src", horizontal=True, on_change=_clear)
     synthetic = src == SOURCES[0]
     if synthetic:
@@ -106,7 +108,11 @@ def render() -> None:
     if method is None:
         st.warning("Choose how the takeover was confirmed in step 2. Nothing is saved without it.")
         return
-    doc = build_donation(msgs, selected, method, parts, more_names, places)
+    permission = st.checkbox(PERMISSION_LABEL, key="d_permission", help=USE_NOTE)
+    if not permission:
+        st.warning("Tick that the account owner gave permission. Nothing is saved without it.")
+        return
+    doc = build_donation(msgs, selected, method, parts, more_names, places, owner_permission=permission)
     review = pd.DataFrame([{"Seconds after the previous message": "-" if m["gap_s"] is None else m["gap_s"],
                             "Message as it will be saved": m["text"]} for m in doc["messages"]])
     st.dataframe(review, hide_index=True, use_container_width=True)
@@ -116,7 +122,8 @@ def render() -> None:
         return
     st.download_button("Save donation file", json.dumps(doc, ensure_ascii=False, indent=1).encode("utf-8"),
                        file_name="donation.json", mime="application/json", type="primary", key="d_save")
-    st.caption("The file holds the hidden-name text, the gaps and how the takeover was confirmed. It has no chat name, "
+    st.caption("The file holds the hidden-name text, the gaps, how the takeover was confirmed and that the owner gave "
+               "permission. It has no chat name, "
                "no names and no dates.")
 
 

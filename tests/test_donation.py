@@ -39,18 +39,19 @@ def test_donors_own_replies_cannot_be_selected(chat):
     _, parts, msgs = chat
     own = [m.index for m in msgs if m.from_donor]
     with pytest.raises(ValueError, match="own replies"):
-        build_donation(msgs, own[:1], "owner_told_me", parts)
+        build_donation(msgs, own[:1], "owner_told_me", parts, owner_permission=True)
 
 
 def test_nothing_saved_without_confirmation(chat):
     _, parts, msgs = chat
     with pytest.raises(ValueError, match="confirmed"):
-        build_donation(msgs, theirs_after_day1(msgs), None, parts)
+        build_donation(msgs, theirs_after_day1(msgs), None, parts, owner_permission=True)
 
 
 def test_donation_is_redacted_dateless_and_has_only_allowed_fields(chat):
     _, parts, msgs = chat
-    doc = build_donation(msgs, theirs_after_day1(msgs), "owner_recovered_account", parts, marked_places=["Naga"])
+    doc = build_donation(msgs, theirs_after_day1(msgs), "owner_recovered_account", parts, marked_places=["Naga"],
+                         owner_permission=True)
     assert set(doc) <= ALLOWED_KEYS and doc["confirmation"] in CONFIRMATIONS
     blob = json.dumps(doc, ensure_ascii=False)
     for secret in ("Dina", "Felix", "Kaibigan", "Donado", "09171234567", "bit.ly", "2026", "Barkada"):
@@ -63,7 +64,7 @@ def test_donation_is_redacted_dateless_and_has_only_allowed_fields(chat):
 
 def test_second_check_hides_more_and_marks_checked(chat):
     _, parts, msgs = chat
-    doc = build_donation(msgs, theirs_after_day1(msgs), "owner_told_me", parts)
+    doc = build_donation(msgs, theirs_after_day1(msgs), "owner_told_me", parts, owner_permission=True)
     checked = second_check(doc, ["GCash"], "ok")
     assert checked["checked"] is True
     assert "GCash" not in json.dumps(checked) and "[REDACTED]" in json.dumps(checked)
@@ -87,7 +88,7 @@ def test_cli_verify_prints_no_text(tmp_path, chat, capsys):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "extract"))
     import donate
     _, parts, msgs = chat
-    doc = build_donation(msgs, theirs_after_day1(msgs), "owner_told_me", parts)
+    doc = build_donation(msgs, theirs_after_day1(msgs), "owner_told_me", parts, owner_permission=True)
     f = tmp_path / "d.json"
     f.write_text(json.dumps(doc), encoding="utf-8")
     assert donate.main(["verify", str(f)]) == 0
@@ -112,3 +113,25 @@ def test_donate_page_in_app():
     assert not at.exception
     assert any("Choose how the takeover was confirmed" in w.value for w in at.warning) or \
         "Tick at least one message" in " ".join(m.value for m in at.markdown)
+
+
+def test_nothing_saved_without_owner_permission(chat):
+    """Dec 15 B2: the owner's permission must be ticked; the file records only that it was ticked."""
+    _, parts, msgs = chat
+    with pytest.raises(ValueError, match="permission"):
+        build_donation(msgs, theirs_after_day1(msgs), "owner_told_me", parts)
+    doc = build_donation(msgs, theirs_after_day1(msgs), "owner_told_me", parts, owner_permission=True)
+    assert doc["owner_permission"] is True
+    unticked = {k: v for k, v in doc.items() if k != "owner_permission"}
+    assert any("permission" in p for p in verify_donation(unticked))
+
+
+def test_donate_page_says_when_donations_are_used():
+    from core.donation import USE_NOTE
+    at = AppTest.from_file(APP, default_timeout=180)
+    at.run()
+    at.toggle(key="donate_mode").set_value(True)
+    at.run()
+    assert not at.exception
+    assert USE_NOTE in " ".join(m.value for m in at.markdown)
+    assert "save" not in " ".join(b.label.lower() for b in at.get("download_button"))  # nothing to save yet

@@ -59,7 +59,8 @@ with st.sidebar:
                                               help="Set the window you rehearsed; Check a window can jump to it."))
     startup.panel()
     donate_mode = st.toggle("Donation tool", key="donate_mode",
-                            help="For donors after ethics clearance (Section 4.3.2): share messages from a takeover.")
+                            help="For donors after ethics clearance (Section 4.3.2): share messages from a takeover. Used only "
+                                 "if the ethics committee approves a waiver and the account owner gives permission.")
     st.caption(CUTOFF_NOTE)
 
 inject(presenter)

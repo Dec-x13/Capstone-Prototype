@@ -85,8 +85,8 @@ def test_extractor_output_has_only_allowed_fields(export, tmp_path):
 
 
 def test_donation_whitelist_is_tight():
-    assert ALLOWED_KEYS == {"format", "confirmation", "messages", "n_messages", "redactions", "checked",
-                            "second_check"}
+    assert ALLOWED_KEYS == {"format", "confirmation", "owner_permission", "messages", "n_messages", "redactions",
+                            "checked", "second_check"}
     assert MESSAGE_KEYS == {"text", "gap_s"}
 
 
