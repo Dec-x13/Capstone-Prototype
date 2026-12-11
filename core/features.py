@@ -1,4 +1,4 @@
-"""Per-window behaviour features, grouped as in Table 4.3 of the manuscript.
+"""Per-window behaviour features, grouped as in Table 4.4 of the manuscript.
 
 Two stages keep raw text short-lived:
   1. prepare_messages(df) turns each message into numbers (word counts, tags, habits) plus a

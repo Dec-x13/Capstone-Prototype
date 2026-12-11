@@ -1,4 +1,4 @@
-# Content indicators (manuscript Table 4.3), PROTOTYPE RULES: keywords and regular expressions, not trained models.
+# Content indicators (manuscript Table 4.4), PROTOTYPE RULES: keywords and regular expressions, not trained models.
 # Bikol, Tagalog and English. Matching is case-insensitive on whole words (phrases may contain spaces).
 # The app shows WHICH indicator fired, never the matched text. Seeds only: the team reviews and extends them.
 

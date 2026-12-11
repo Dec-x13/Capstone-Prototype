@@ -3,7 +3,7 @@
 The thesis compares behavior-only, content-only and hybrid approaches (research questions 1 and 2) and trains them in
 Experiment 1 (Section 4.4). This module only demonstrates the idea:
 
-* content_indicators(texts) -> which of the six Table 4.3 content indicators fired, with counts. Matched text is
+* content_indicators(texts) -> which of the six Table 4.4 content indicators fired, with counts. Matched text is
   never returned.
 * combined_level(behavior_level, cues) -> transparent prototype rule (COMBINED_RULE): higher when a content cue
   appears in a window whose behavior also changed.

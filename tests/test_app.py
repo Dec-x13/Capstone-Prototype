@@ -273,7 +273,7 @@ def test_glossary_has_every_term_and_tooltips_show_once_per_page():
     goto(at, "Your baseline")
     raw = " ".join(m.value for m in at.markdown)
     assert raw.count('title="The owner&#x27;s N messages') == 1 or raw.count("The owner's N messages just before") >= 1
-    assert "Table 4.3" in raw or any("Table 4.3" in str(c.proto) for c in at.get("plotly_chart"))
+    assert "Table 4.4" in raw or any("Table 4.4" in str(c.proto) for c in at.get("plotly_chart"))
 
 
 def test_risk_card_reads_in_four_lines():

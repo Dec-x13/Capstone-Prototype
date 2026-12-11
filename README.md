@@ -4,7 +4,7 @@ Prototype for the senior thesis *"Learning Individual Communication Patterns for
 Interactions: A Hybrid Content and Behavioral Deviation Approach for Code-Switched Filipino Messaging"*
 (BS Computer Science, Ateneo de Naga University).
 
-It implements the **behavior-only pipeline** of the manuscript (Section 4.2.3, Table 4.5). Each Messenger user gets a
+It implements the **behavior-only pipeline** of the manuscript (Section 4.2.3, Table 4.8). Each Messenger user gets a
 baseline built from their own sent messages. A new window of messages is compared with that baseline in six behavior
 groups: timing, bubble pattern, language mix (Bikol / Tagalog / English), writing habits, recipients, and entropy.
 The app then estimates a risk level (Low / Medium / High) and lists plain-language reasons.
@@ -65,7 +65,7 @@ has no settings. Its reasons are the full app's reasons with research terms swap
 
 Real exports belong outside the repository, or in `exports/`, which `.gitignore` excludes. They can stay zipped: the reader opens only the message JSON inside the zips, in memory.
 
-## Modules (pipeline order, Section 4.2.3 / Table 4.5)
+## Modules (pipeline order, Section 4.2.3 / Table 4.8)
 
 | Pipeline step | Module | What it does |
 |---|---|---|
@@ -73,22 +73,22 @@ Real exports belong outside the repository, or in `exports/`, which `.gitignore`
 | Anonymization | `core/anonymize.py` | Random recipient codes and display masking. |
 | Language tagging | `core/language_tagger.py`, `wordlists/` | Tags each token as bikol, tagalog, english, ambiguous or other. Stretched letters are shortened (3+ repeats become 1, then 2) before lookup, and abbreviations are expanded. Also computes code-switching and the dominant mix rule (below). |
 | Windowing | `core/windows.py` | Windows of k messages (1/3/5/10). The baseline is the previous N messages (50/100/150/200), split into sliding windows of size k. A burst means each message comes within 60 s of the previous one. |
-| Feature extraction | `core/features.py` | Table 4.3 features in six groups (see below). |
+| Feature extraction | `core/features.py` | Table 4.4 features in six groups (see below). |
 | Baseline | `core/baseline.py` | Baseline windows, with leave-one-out n-gram distance and leave-one-out "new recipient". |
 | Deviation | `core/deviation.py` | z-scores with a std floor, n-gram cosine distance, entropy ΔH, agreement score, topic-independent vs length-based summary scores, and the context-matched baseline. |
 | Scoring | `core/scorer.py` | Pluggable detector (Isolation Forest now; Extended Isolation Forest and One-Class SVM are compared later in the thesis), max-\|z\| fallback, and prototype percentile cutoffs. |
 | Explanation | `core/explain.py` | Neutral plain-language reasons, the agreement line, and a habits-vs-length line. |
 | Demo simulation | `core/simulate.py` | **Different writer (demo)**: inserts user B's ordinary messages into A's timeline under normal or takeover timing (provisional values in `[simulation]`). Not a reported takeover (Section 4.1.3). `compare_three` adds the owner's own later window and the self-insertion control, through the same insertion code. |
-| Content indicators | `core/content.py`, `wordlists/content_cues.toml` | Six Table 4.3 content indicators as keyword and pattern rules (Bikol, Tagalog, English) and a transparent combined rule. Prototype rules, not trained models (Experiment 1, Section 4.4). |
+| Content indicators | `core/content.py`, `wordlists/content_cues.toml` | Six Table 4.4 content indicators as keyword and pattern rules (Bikol, Tagalog, English) and a transparent combined rule. Prototype rules, not trained models (Experiment 1, Section 4.4). |
 | Donation | `core/donation.py`, `extract/donate.py` | Section 4.3.2 donation mode: choose only the other account's messages, confirm the takeover, redact, keep gaps not dates, review and save; researcher second check. |
 | Orchestration | `core/pipeline.py` | Runs baseline → deviation → score → reasons for one window. |
-| Interface | `app.py`, `ui/` | Streamlit pages: Home, Load data, Your baseline, Check a window, Simulate, Content + behavior, Word lists, About, plus the Donation tool and a seven-step **Guided demo** (`ui/guided.py`), a glossary (`ui/glossary.py`), per-page questions (`ui/qa.py`) and a startup check (`ui/startup.py`). It also has a pipeline strip for the seven Table 4.5 stages, the risk result card, presenter mode, light and dark themes (system fonts only, `ui/theme.css`), and one shared Plotly template (`ui/theme.py`). |
+| Interface | `app.py`, `ui/` | Streamlit pages: Home, Load data, Your baseline, Check a window, Simulate, Content + behavior, Word lists, About, plus the Donation tool and a seven-step **Guided demo** (`ui/guided.py`), a glossary (`ui/glossary.py`), per-page questions (`ui/qa.py`) and a startup check (`ui/startup.py`). It also has a pipeline strip for the seven Table 4.8 stages, the risk result card, presenter mode, light and dark themes (system fonts only, `ui/theme.css`), and one shared Plotly template (`ui/theme.py`). |
 | Participant tool | `extract/extract_features.py` | Offline feature extraction with `--preview`. |
 | Internal check | `tools/natural_variation.py` | How often the owner's own windows are flagged or changed, per N and k. Numbers only; not a result for the paper. |
 
 All working values live in `config.toml`.
 
-### Features (Table 4.3)
+### Features (Table 4.4)
 
 | Group | Features |
 |---|---|
@@ -155,7 +155,7 @@ No real person's messages are in it.
 ## Limitations
 
 - Feasibility only: there are no labeled takeover data and no performance figures.
-- The word lists are seeds. A native speaker must review them, and the tagger must be checked against 500 hand-labeled words.
+- The word lists are seeds. A native speaker must review them, and the tagger must be checked against 504 hand-labeled words, 84 from each of the six language combinations (Section 4.2.1).
 - The cutoffs are prototype cutoffs.
 - The separate E2EE-download reader is provisional. The real 2026 export put encrypted chats in `e2ee_cutover/`, which the main reader handles.
 - A behavior change has many innocent causes, such as a new topic, a new group or a different device. The output says "unusual for this user", not "not the user".

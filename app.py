@@ -1,4 +1,4 @@
-"""BehaviorGuard: feasibility prototype (behavior-only pipeline, manuscript Section 4.2.3 / Table 4.5).
+"""BehaviorGuard: feasibility prototype (behavior-only pipeline, manuscript Section 4.2.3 / Table 4.8).
 
 Runs fully offline. Raw message text lives only in this process's memory (st.session_state) and is
 never written to disk, logs or caches. Anything displayed is masked.

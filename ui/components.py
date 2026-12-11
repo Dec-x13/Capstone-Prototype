@@ -65,7 +65,7 @@ def pipeline_strip(page: str) -> None:
         parts.append(f"<span{attrs}>{esc(s)}</span>")
         if i < len(STAGES) - 1:
             parts.append('<span class="bg-sep" aria-hidden="true">›</span>')
-    md(f'<nav class="bg-pipeline" aria-label="Pipeline stages (Table 4.5)">{"".join(parts)}</nav>')
+    md(f'<nav class="bg-pipeline" aria-label="Pipeline stages (Table 4.8)">{"".join(parts)}</nav>')
 
 
 def empty(message: str) -> None:
@@ -156,7 +156,7 @@ def group_chart(res: WindowResult) -> go.Figure:
     fig.add_trace(go.Scatter(x=cuts, y=[GROUP_LABELS[g] for g in GROUPS], mode="markers", name="cutoff",
                              marker=dict(symbol="line-ns", size=26, line=dict(width=3, color=c["text"])),
                              hovertemplate="%{y}: cutoff |z| %{x:.2f}<extra></extra>"))
-    fig.update_layout(title="Deviation by behavior group" + plot_sec("Table 4.3"), height=340,
+    fig.update_layout(title="Deviation by behavior group" + plot_sec("Table 4.4"), height=340,
                       xaxis=dict(title="largest |z| in the group (tick = that group's cutoff)", rangemode="tozero"),
                       yaxis=dict(autorange="reversed"))
     return fig

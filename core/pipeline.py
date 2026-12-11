@@ -1,4 +1,4 @@
-"""End-to-end evaluation of one window: baseline -> deviation -> score -> reasons (Table 4.5 order)."""
+"""End-to-end evaluation of one window: baseline -> deviation -> score -> reasons (Table 4.8 order)."""
 from __future__ import annotations
 
 from dataclasses import dataclass

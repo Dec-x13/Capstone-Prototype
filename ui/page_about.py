@@ -26,7 +26,7 @@ def render() -> None:
                 "their bubbles are, how they mix Bikol, Tagalog and English, how they laugh and abbreviate, and "
                 "whom they message), then estimates how unusual a new window is for that owner.")
 
-    st.subheader("The seven-stage pipeline (Table 4.5)")
+    st.subheader("The seven-stage pipeline (Table 4.8)")
     for i, (name, line) in enumerate(STAGE_LINES, 1):
         st.markdown(f"{i}. **{name}.** {line}")
 
@@ -61,7 +61,7 @@ def render() -> None:
 - **A change is a risk signal, not proof.** New topics, new group chats, being in a hurry, or a friend typing with
   permission can all look unusual.
 - **Word lists are preliminary.** Native speakers will expand and check them, and the tagger will be checked
-  against 500 hand-labeled words.
+  against 504 hand-labeled words, 84 from each language combination (Section 4.2.1).
 - **Cutoffs are prototype cutoffs**, not the validated thresholds of Section 4.2.2, which will be set on
   validation data later.
 - The thesis will compare the Isolation Forest with an Extended Isolation Forest and a One-Class SVM.

@@ -26,7 +26,7 @@ are part of the project. Skipped words are not saved anywhere.
 
 1. The team (native Bikol Naga speakers) expands `bikol.txt` and `tagalog.txt`.
 2. A **second speaker** checks every entry.
-3. The tagger will later be checked against **500 hand-labeled words**. Until then, no accuracy is claimed for it.
+3. The tagger will later be checked against **504 hand-labeled words, 84 from each of the six language combinations** (Section 4.2.1). Until then, no accuracy is claimed for it.
 
 ## File format
 

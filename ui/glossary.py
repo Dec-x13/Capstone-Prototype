@@ -1,6 +1,6 @@
 """One glossary for the whole app (B3). `term()` shows a small "?" tooltip the first time a term appears on a page.
 `sec()` is the small grey manuscript reference next to chart and card titles. Only sections the manuscript names for
-these parts are used (Table 4.3 features, Table 4.5 pipeline, 4.1.3 scenarios, 4.2.2 thresholds, 4.2.3 pipeline,
+these parts are used (Table 4.4 features, Table 4.8 pipeline, 4.1.3 scenarios, 4.2.2 thresholds, 4.2.3 pipeline,
 4.3.2 donation, 4.4 Experiment 1)."""
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def definition(key: str) -> str:
 
 
 def sec(ref: str) -> str:
-    """Small grey manuscript reference, e.g. sec("Table 4.3")."""
+    """Small grey manuscript reference, e.g. sec("Table 4.4")."""
     return f'<span class="bg-sec">{html.escape(ref)}</span>'
 
 

@@ -48,7 +48,7 @@ def _cell(c) -> None:
 
 
 def render() -> None:
-    md(f'<h3 class="bg-h">Content + behavior {sec("Table 4.3 · Section 4.4")}</h3>')
+    md(f'<h3 class="bg-h">Content + behavior {sec("Table 4.4 · Section 4.4")}</h3>')
     md(f'{badge(SYNTH_LABEL, "synth")} &nbsp;The four windows below are built from the two invented users, so this '
        "page works with no real data.")
     st.markdown("**Why not just look for scam words?** Content cues such as a money request appear in honest "

@@ -25,7 +25,7 @@ QA = {
     ],
     "Simulate": [
         ("Why simulate?", "Real takeovers are rare and private. The study's scenarios are reported, staged and "
-                          "imitation takeovers (Section 4.1.3); this page is a demonstration with a different "
+                          "imitation takeovers (Section 4.1.3, Table 4.3); this page is a demonstration with a different "
                           "writer."),
         ("Doesn't insertion leave traces?", "See the self-insertion column: the owner's own messages inserted the "
                                             "same way should stay mostly Low."),
